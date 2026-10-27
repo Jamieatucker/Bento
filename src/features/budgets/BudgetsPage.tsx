@@ -137,7 +137,7 @@ export function BudgetsPage() {
               placeholder="0.00"
             />
           </Field>
-          <Field label="Trip limit" hint="Leave blank to use Money I have, or the Planned Expenses total.">
+          <Field label="Trip limit" hint="Leave blank to use the trip cash above, or the Planned Expenses total.">
             <TextInput
               type="number"
               step="0.01"

@@ -20,7 +20,8 @@ test('Your Money lives on Command with Allowance Breakdown and one Spendable box
 
   await page.getByLabel('Current money total in dollars').fill('700')
   await page.getByLabel('Number of weeks, months, or years').fill('1')
-  await page.getByLabel('Weeks, months, or years').selectOption('weeks')
+  const unit = page.getByLabel('Weeks, months, or years', { exact: true })
+  await unit.selectOption('weeks')
 
   const allowance = page.getByTestId('allowance-breakdown')
   await expect(allowance).toContainText('Allowance Breakdown')
@@ -29,7 +30,7 @@ test('Your Money lives on Command with Allowance Breakdown and one Spendable box
   await expect(page.getByText('Weekly allowance')).toHaveCount(0)
   await expect(page.getByText('Status', { exact: true })).toHaveCount(0)
 
-  await page.getByLabel('Weeks, months, or years').selectOption('months')
+  await unit.selectOption('months')
   await expect(allowance).toContainText(/each month/)
   await expect(allowance).toContainText(/per day · .* per week/)
 
