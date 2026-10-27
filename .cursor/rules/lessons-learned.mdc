@@ -1,0 +1,49 @@
+# Lessons Learned — FinanceTracker
+
+Living journal for this **offline finance tracker** PWA. Do not mix patterns from the sibling Portfolio site (no-build static HTML, OSU brand, UMD utils).
+
+## Project identity
+
+- **Name**: FinanceTracker
+- **Stack**: React + TypeScript + Tailwind + Vite + Dexie (IndexedDB) + vite-plugin-pwa
+- **Domains**: subscriptions, trip budgets (date-range timelines + vacation planner), transactions, spreadsheet import
+- **Aesthetic**: cyan primary, black secondary, grey tertiary; type and contrast meet WCAG 2 AA (`THEME` in `src/lib/contrast.ts`)
+
+## Patterns to keep
+
+- Domain data in Dexie stores with explicit `*Id` FK fields; enforce integrity in repositories (IndexedDB has no SQL FKs).
+- **Idempotent seeds** with stable IDs + a single bootstrap promise — never race `bulkAdd` under StrictMode.
+- Feature modules under `src/features/<name>`; shared form/live hooks in `src/hooks/`.
+- Pure parsers and money/period/backup helpers in `src/lib/` — unit-test without the browser DB when possible.
+- Dynamic `import('xlsx')` only for Excel; CSV/TSV stay sync and small.
+- **User data ingest is lenient**: normalize + substring-match headers, infer roles from cell content, default missing dates to today, and show the detected column plan. Reject a row only when a required value is absent.
+- **Guessing needs an escape hatch**: pair inference with per-role override dropdowns so a wrong guess is corrected in place, never by re-uploading.
+- Bulk writes go through `bulkAddChunked` (500/transaction) — never hand a whole workbook to one `bulkAdd`.
+- Offline behaviour is only real in the production build; Playwright specs run against `vite preview`, not `vite dev`.
+- Theme via CSS variables (`--ft-*`); Tailwind utilities compose on top — avoid purple-SaaS defaults.
+- **Chart fills are not the chrome palette.** Interpolating cyan→grey fails 1.4.1 in practice (slices look identical). Use a categorical hue set that still hits 3:1 on the panel (`CHART_PALETTE`) plus a legend.
+- **D3 in this React app:** use D3 for scales, `pie`, and `arc` only; let JSX own the SVG. Do not `d3.select` the same nodes React renders ([D3 getting started](https://d3js.org/getting-started)).
+- Subscription pies compare mixed cadences via `monthlyEquivalent` — never slice on billed amount alone.
+- Clicking Edit below a form that sits *above* the list must `scrollIntoView` the form (`#subscription-edit-details`). `display: contents` wrappers have no box and cannot scroll.
+- Memory Files updated in the same session as code (`docs/`, `tasks/`).
+- Feature overviews in `docs/` ≤500 words; Mermaid sources in `diagrams/`; tests in `tests/`.
+
+## Tooling
+
+- System Node may be v16; use `export PATH="$HOME/.local/n/bin:$PATH"` (Node 24 LTS) for `npm` / Vite 6 / Vitest.
+- Prefer parallel logical commits when the user asks to commit (data vs UI vs docs).
+
+## User preferences
+
+- Follow `.cursor/rules/memory.mdc`, `plan.mdc`, `implement.mdc`.
+- Update `tasks/changelog.md` whenever work ships.
+- Offline and zero-server are non-negotiable for v1.
+
+## Critical paths
+
+- Import: file → `src/lib/spreadsheetParse` → preview → Dexie bulk add
+- Trip timeline health: expense transactions whose date is in `[startDate, endDate]` vs `budget.limitAmount` (`spentInTimeline`). Planned pie is `plannedSlices`, independent of actuals.
+- Calendar dates must be local `YYYY-MM-DD` (`getFullYear/getMonth/getDate`). `toISOString().slice(0, 10)` is UTC and shifts evening US dates to the next day.
+- Status popups for trip matches use `position: fixed` + viewport padding so they work on every device without changing tab or page margin. Auto-dismiss is `TRIP_TOAST_MS` (4000).
+- Long tab labels must wrap inside the button (`flex-wrap` + `break-words`). `overflow-x-auto` on the nav hides names off-screen on phones.
+- Subscription rollups: sum by cadence; link optional `transaction.subscriptionId`

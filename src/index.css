@@ -1,0 +1,128 @@
+@import '@fontsource/orbitron/500.css';
+@import '@fontsource/orbitron/700.css';
+@import '@fontsource/rajdhani/400.css';
+@import '@fontsource/rajdhani/600.css';
+@import '@fontsource/rajdhani/700.css';
+@import '@fontsource/share-tech-mono/400.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Primary cyan, secondary black, tertiary grey — WCAG 2 AA on black. */
+  --ft-void: #000000;
+  --ft-panel: #141414;
+  --ft-cyan: #00e5ff;
+  --ft-cyan-dim: rgba(0, 229, 255, 0.45);
+  --ft-ink: #f2f4f6;
+  --ft-mute: #c8ccd2;
+  --ft-grey: #9aa0a8;
+  --ft-danger: #ff8a94;
+  --ft-glow: rgba(0, 229, 255, 0.28);
+  --ft-grid: rgba(0, 229, 255, 0.08);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  font-size: 112.5%; /* 18px root — body copy stays readable at 100% zoom */
+}
+
+body {
+  margin: 0;
+  font-family: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  background: var(--ft-void);
+  color: var(--ft-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ft-app {
+  background:
+    radial-gradient(ellipse 70% 40% at 90% 0%, rgba(0, 229, 255, 0.1), transparent 55%),
+    linear-gradient(180deg, #0a0a0a 0%, #000000 55%, #000000 100%);
+}
+
+.ft-skip {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 60;
+  transform: translateY(-160%);
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--ft-cyan);
+  background: var(--ft-black, var(--ft-void));
+  color: var(--ft-cyan);
+  font-family: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ft-skip:focus {
+  transform: translateY(0);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ft-cyan);
+  outline-offset: 3px;
+}
+
+@layer components {
+  .ft-btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.125rem;
+    border-width: 2px;
+    padding: 0.6rem 1.1rem;
+    font-family: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: background-color 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  }
+
+  .ft-btn-primary {
+    border-color: var(--ft-cyan);
+    background: rgba(0, 229, 255, 0.12);
+    color: var(--ft-cyan);
+  }
+
+  .ft-btn-primary:hover {
+    background: rgba(0, 229, 255, 0.22);
+    box-shadow: 0 0 0 1px var(--ft-cyan-dim), 0 0 24px var(--ft-glow);
+  }
+
+  .ft-btn-danger {
+    border-color: var(--ft-danger);
+    background: rgba(255, 138, 148, 0.1);
+    color: var(--ft-danger);
+  }
+
+  .ft-btn-danger:hover {
+    background: rgba(255, 138, 148, 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,97 @@
+import { db } from '../db/database'
+import type { Budget, Category, Subscription, Transaction } from '../db/types'
+import { normalizeBudget } from './budgetNormalize'
+import { nowIso } from './id'
+
+export const BACKUP_VERSION = 1 as const
+
+export interface FinanceBackup {
+  version: typeof BACKUP_VERSION
+  exportedAt: string
+  categories: Category[]
+  subscriptions: Subscription[]
+  budgets: Budget[]
+  transactions: Transaction[]
+}
+
+export function isFinanceBackup(value: unknown): value is FinanceBackup {
+  if (!value || typeof value !== 'object') return false
+  const v = value as Record<string, unknown>
+  return (
+    v.version === BACKUP_VERSION &&
+    typeof v.exportedAt === 'string' &&
+    Array.isArray(v.categories) &&
+    Array.isArray(v.subscriptions) &&
+    Array.isArray(v.budgets) &&
+    Array.isArray(v.transactions)
+  )
+}
+
+export async function buildBackup(): Promise<FinanceBackup> {
+  const [categories, subscriptions, budgets, transactions] = await Promise.all([
+    db.categories.toArray(),
+    db.subscriptions.toArray(),
+    db.budgets.toArray(),
+    db.transactions.toArray(),
+  ])
+  return {
+    version: BACKUP_VERSION,
+    exportedAt: nowIso(),
+    categories,
+    subscriptions,
+    budgets,
+    transactions,
+  }
+}
+
+export function backupToJson(backup: FinanceBackup): string {
+  return `${JSON.stringify(backup, null, 2)}\n`
+}
+
+export function parseBackupJson(text: string): FinanceBackup {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text) as unknown
+  } catch {
+    throw new Error('Backup file is not valid JSON')
+  }
+  if (!isFinanceBackup(parsed)) {
+    throw new Error('Backup JSON is missing required FinanceTracker fields (version 1)')
+  }
+  return parsed
+}
+
+/** Replace-all restore inside one Dexie transaction (local-only; no network). */
+export async function restoreBackup(backup: FinanceBackup): Promise<void> {
+  await db.transaction(
+    'rw',
+    db.categories,
+    db.subscriptions,
+    db.budgets,
+    db.transactions,
+    async () => {
+      await Promise.all([
+        db.transactions.clear(),
+        db.subscriptions.clear(),
+        db.budgets.clear(),
+        db.categories.clear(),
+      ])
+      await db.categories.bulkPut(backup.categories)
+      await db.subscriptions.bulkPut(backup.subscriptions)
+      await db.budgets.bulkPut(backup.budgets.map((b) => normalizeBudget(b as Budget)))
+      await db.transactions.bulkPut(backup.transactions)
+    },
+  )
+}
+
+export function downloadBackupFile(backup: FinanceBackup, filename?: string): void {
+  const blob = new Blob([backupToJson(backup)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download =
+    filename ??
+    `financetracker-backup-${backup.exportedAt.slice(0, 10)}.json`
+  a.click()
+  URL.revokeObjectURL(url)
+}

@@ -1,0 +1,143 @@
+#!/bin/bash
+# Start Finance Tracker in a browser. Safe to double-click via the Mac app
+# or run from Terminal: ./finance-tracker
+#
+# macOS ships Bash 3.2, so this script avoids newer Bash features.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+PORT=5173
+# Vite binds "localhost", which on macOS is often IPv6 (::1) and is not 127.0.0.1.
+URL="http://localhost:${PORT}/"
+NO_OPEN=0
+MODE="run"
+
+for arg in "$@"; do
+  case "$arg" in
+    --help|-h) MODE="help" ;;
+    --check) MODE="check" ;;
+    --no-open) NO_OPEN=1 ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      echo "Run ./finance-tracker --help" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [ "$MODE" = "help" ]; then
+  cat <<EOF
+Usage: ./finance-tracker [--check] [--no-open]
+
+Starts the Finance Tracker web app and opens it in your browser.
+Leave the Terminal window open while you use the app. Press Ctrl+C to stop it.
+
+  --check     Show the Node version and project path, then exit
+  --no-open   Start the server without opening a browser
+  --help      Show this message
+
+You can also double-click "Finance Tracker.app" in this folder.
+EOF
+  exit 0
+fi
+
+# Prefer a Node 18+ we know about. The default /usr/local/bin/node on this
+# Mac is still v16, which cannot run Vite.
+pick_node() {
+  local bin="$1"
+  local major
+  [ -x "$bin" ] || return 1
+  major="$("$bin" -p "Number(process.versions.node.split('.')[0])" 2>/dev/null || echo 0)"
+  if [ "$major" -ge 18 ]; then
+    NODE="$bin"
+    return 0
+  fi
+  return 1
+}
+
+NODE=""
+pick_node "$HOME/.local/n/bin/node" || true
+if [ -z "$NODE" ] && [ -d "$HOME/.nvm/versions/node" ]; then
+  for bin in "$HOME"/.nvm/versions/node/*/bin/node; do
+    pick_node "$bin" && break
+  done
+fi
+if [ -z "$NODE" ]; then
+  pick_node /opt/homebrew/bin/node || true
+fi
+if [ -z "$NODE" ]; then
+  pick_node /usr/local/bin/node || true
+fi
+if [ -z "$NODE" ]; then
+  if command -v node >/dev/null 2>&1; then
+    pick_node "$(command -v node)" || true
+  fi
+fi
+
+if [ -z "$NODE" ]; then
+  echo "Finance Tracker needs Node.js 18 or newer." >&2
+  echo "Install it from https://nodejs.org (the LTS download), then try again." >&2
+  if [ -x /usr/local/bin/node ]; then
+    echo "This Mac's default node is $(/usr/local/bin/node -v), which is too old." >&2
+  fi
+  exit 1
+fi
+
+export PATH="$(dirname "$NODE"):$PATH"
+hash -r
+
+if [ "$MODE" = "check" ]; then
+  echo "Finance Tracker"
+  echo "Project: $ROOT"
+  echo "Node: $("$NODE" -v) ($NODE)"
+  if [ -d "$ROOT/node_modules" ]; then
+    echo "Dependencies: installed"
+  else
+    echo "Dependencies: will install on first launch"
+  fi
+  echo "URL: $URL"
+  exit 0
+fi
+
+cd "$ROOT"
+
+if [ ! -d node_modules ]; then
+  echo "First launch: installing dependencies. This can take a minute."
+  npm install
+fi
+
+# True when something is already serving the app port (localhost or 127.0.0.1).
+server_up() {
+  curl -sf -o /dev/null --max-time 2 "$URL" && return 0
+  curl -sf -o /dev/null --max-time 2 "http://127.0.0.1:${PORT}/" && return 0
+  return 1
+}
+
+if server_up || lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "Finance Tracker is already running at $URL"
+  if [ "$NO_OPEN" -eq 0 ]; then
+    open "$URL"
+    echo "Opened it in your browser. You can close this window."
+  fi
+  exit 0
+fi
+
+if [ "$NO_OPEN" -eq 0 ]; then
+  (
+    i=0
+    while [ "$i" -lt 120 ]; do
+      if curl -sf -o /dev/null --max-time 1 "$URL"; then
+        open "$URL"
+        exit 0
+      fi
+      i=$((i + 1))
+      sleep 0.5
+    done
+  ) &
+fi
+
+echo "Starting Finance Tracker at $URL"
+echo "Leave this window open while you use the app."
+echo "Press Ctrl+C here when you want to stop it."
+exec npm run dev -- --port "$PORT" --strictPort
