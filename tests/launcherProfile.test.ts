@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -29,10 +30,11 @@ describe('finance-tracker opens one pinned browser profile', () => {
   })
 
   it.runIf(hasBrave && !existsSync(configFile))(
-    'defaults to the Brave "Default" (Browsing) profile',
+    'with detection off, falls back to the Brave "Default" (Browsing) profile',
     () => {
-      const out = check()
+      const out = check({ FINANCE_TRACKER_DETECT: '0' })
       expect(out).toContain('Browser: Brave Browser (profile Default)')
+      expect(out).toContain('no saved data found, using the default')
       expect(out).toContain(
         'Open command: open -na Brave Browser --args --profile-directory=Default http://localhost:5173/',
       )
@@ -55,6 +57,87 @@ describe('finance-tracker opens one pinned browser profile', () => {
       'Open command: open http://localhost:5173/',
     )
     expect(check({ FINANCE_TRACKER_BROWSER: '' })).toContain('Browser: system default')
+  })
+
+  it.runIf(hasBrave)('opens the profile whose IndexedDB already holds trip data', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'ft-profiles-'))
+    const brave = path.join(dir, 'BraveSoftware', 'Brave-Browser')
+    const idb = (profile: string) =>
+      path.join(brave, profile, 'IndexedDB', 'http_localhost_5173.indexeddb.leveldb')
+    mkdirSync(idb('Default'), { recursive: true })
+    mkdirSync(idb('Profile 4'), { recursive: true })
+    writeFileSync(
+      path.join(brave, 'Local State'),
+      JSON.stringify({
+        profile: {
+          info_cache: { Default: { name: 'Browsing' }, 'Profile 4': { name: 'Content' } },
+        },
+      }),
+    )
+    writeFileSync(path.join(idb('Default'), '000001.log'), 'plannedItems')
+    writeFileSync(
+      path.join(idb('Profile 4'), '000001.log'),
+      'plannedItems plannedItems limitAmount limitAmount',
+    )
+    try {
+      const out = check({
+        FINANCE_TRACKER_SUPPORT_ROOT: dir,
+        FINANCE_TRACKER_DETECT: '1',
+      })
+      expect(out).toContain(
+        'Browser: Brave Browser (profile Profile 4) — already has your Finance Tracker data (Content)',
+      )
+      expect(out).toContain('--profile-directory=Profile 4')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it.runIf(hasBrave)('ignores a profile database with no trip records', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'ft-profiles-'))
+    const idb = path.join(
+      dir,
+      'BraveSoftware',
+      'Brave-Browser',
+      'Default',
+      'IndexedDB',
+      'http_localhost_5173.indexeddb.leveldb',
+    )
+    mkdirSync(idb, { recursive: true })
+    writeFileSync(path.join(idb, '000001.log'), 'hello')
+    try {
+      const out = check({
+        FINANCE_TRACKER_SUPPORT_ROOT: dir,
+        FINANCE_TRACKER_DETECT: '1',
+      })
+      expect(out).toContain('Browser: Brave Browser (profile Default) — no saved data found')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it.runIf(hasBrave)('an explicit profile wins over detected data', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'ft-profiles-'))
+    const idb = path.join(
+      dir,
+      'BraveSoftware',
+      'Brave-Browser',
+      'Profile 4',
+      'IndexedDB',
+      'http_localhost_5173.indexeddb.leveldb',
+    )
+    mkdirSync(idb, { recursive: true })
+    writeFileSync(path.join(idb, '000001.log'), 'plannedItems limitAmount')
+    try {
+      const out = check({
+        FINANCE_TRACKER_SUPPORT_ROOT: dir,
+        FINANCE_TRACKER_PROFILE: 'Default',
+      })
+      expect(out).toContain('profile Default) — chosen in config or environment')
+      expect(out).not.toContain('Profile 4')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it.runIf(hasBrave && !existsSync(configFile))('reads KEY=value overrides from .finance-tracker.local', () => {
