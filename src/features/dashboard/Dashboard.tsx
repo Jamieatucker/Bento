@@ -12,6 +12,7 @@ import {
 import { budgetBars } from '../../lib/budgetSpend'
 import { formatMoney } from '../../lib/money'
 import { monthlySubscriptionBurn, subscriptionChartSlices } from '../../lib/subscriptionBurn'
+import { CashPlanPanel } from './CashPlanPanel'
 import { CommandTransactionsTable } from './CommandTransactionsTable'
 
 interface DashboardProps {
@@ -64,6 +65,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           </button>
         </div>
       </HudPanel>
+
+      <CashPlanPanel budgets={budgets} monthlySubscriptionBurn={burn} />
 
       <HudPanel
         title="Active subscriptions"

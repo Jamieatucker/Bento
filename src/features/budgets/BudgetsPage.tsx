@@ -12,13 +12,11 @@ import {
 import { budgetsRepo } from '../../db/repositories'
 import type { Budget, PlannedItem } from '../../db/types'
 import { useCrudSubmit, useFormFields } from '../../hooks/useCrudForm'
-import { useBudgets, useSubscriptions, useTransactions } from '../../hooks/useFinanceLive'
+import { useBudgets, useTransactions } from '../../hooks/useFinanceLive'
 import { createId, todayIsoDate } from '../../lib/id'
 import { formatMoney } from '../../lib/money'
-import { monthlySubscriptionBurn } from '../../lib/subscriptionBurn'
 import { spentInTimeline } from '../../lib/budgetSpend'
 import { defaultPlannedItems, plannedSlices, plannedTotal, plannedVsCash } from '../../lib/tripPlan'
-import { CashPlanPanel } from './CashPlanPanel'
 
 function cloneItems(items: PlannedItem[]): PlannedItem[] {
   return items.map((item) => ({ ...item }))
@@ -26,7 +24,6 @@ function cloneItems(items: PlannedItem[]): PlannedItem[] {
 
 export function BudgetsPage() {
   const budgets = useBudgets()
-  const subscriptions = useSubscriptions()
   const transactions = useTransactions('asc')
   const { values, setField, setValues, reset } = useFormFields({
     name: '',
@@ -39,7 +36,6 @@ export function BudgetsPage() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [items, setItems] = useState<PlannedItem[]>(() => defaultPlannedItems())
 
-  const subscriptionBurn = useMemo(() => monthlySubscriptionBurn(subscriptions), [subscriptions])
   const planned = useMemo(() => plannedTotal(items), [items])
   const slices = useMemo(() => plannedSlices(items), [items])
   const vsCash = useMemo(() => plannedVsCash(Number(values.cashOnHand), planned), [values.cashOnHand, planned])
@@ -77,8 +73,6 @@ export function BudgetsPage() {
 
   return (
     <div className="space-y-5">
-      <CashPlanPanel budgets={budgets} monthlySubscriptionBurn={subscriptionBurn} />
-
       <HudPanel
         title="Trip planner"
         subtitle="Enter the money you have and what you expect to spend on rideshare, food, events, and the rest. The pie is the plan; the bar is plan versus cash."
