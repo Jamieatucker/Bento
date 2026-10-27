@@ -16,8 +16,14 @@ import { useBudgets, useSubscriptions, useTransactions } from '../../hooks/useFi
 import { createId, todayIsoDate } from '../../lib/id'
 import { formatMoney } from '../../lib/money'
 import { monthlySubscriptionBurn } from '../../lib/subscriptionBurn'
-import { spentInTimeline } from '../../lib/budgetSpend'
-import { defaultPlannedItems, plannedSlices, plannedTotal, plannedVsCash } from '../../lib/tripPlan'
+import { tripSpend } from '../../lib/budgetSpend'
+import {
+  defaultPlannedItems,
+  plannedSlices,
+  plannedTotal,
+  plannedVsCash,
+  resolveTripLimit,
+} from '../../lib/tripPlan'
 import { tripKeptUntil } from '../../lib/tripRetention'
 import { CashPlanPanel } from './CashPlanPanel'
 
@@ -44,12 +50,13 @@ export function BudgetsPage() {
   const planned = useMemo(() => plannedTotal(items), [items])
   const slices = useMemo(() => plannedSlices(items), [items])
   const vsCash = useMemo(() => plannedVsCash(Number(values.cashOnHand), planned), [values.cashOnHand, planned])
+  const limit = resolveTripLimit(Number(values.limitAmount), Number(values.cashOnHand), planned)
 
   const rows = useMemo(
     () =>
       budgets.map((b) => ({
         budget: b,
-        spent: spentInTimeline(b, transactions),
+        spend: tripSpend(b, transactions),
       })),
     [budgets, transactions],
   )
@@ -89,20 +96,16 @@ export function BudgetsPage() {
             failureMessage: 'Failed to save trip timeline',
             validate: () => {
               const cash = values.cashOnHand === '' ? 0 : Number(values.cashOnHand)
-              const typedLimit = Number(values.limitAmount)
-              const limit = Number.isFinite(typedLimit) && typedLimit > 0 ? typedLimit : planned
               if (!values.name.trim()) return 'A trip name is required.'
               if (!Number.isFinite(cash) || cash < 0) return 'Cash on hand cannot be negative.'
-              if (!Number.isFinite(limit) || limit <= 0) {
-                return 'Set a positive limit or enter planned spend amounts.'
+              if (limit <= 0) {
+                return 'Set a trip limit, the money you have, or Planned Expenses amounts.'
               }
               if (!values.startDate || !values.endDate) return 'Start and end dates are required.'
               if (values.endDate < values.startDate) return 'End date must be on or after the start date.'
               return null
             },
             onSubmit: async () => {
-              const typedLimit = Number(values.limitAmount)
-              const limit = Number.isFinite(typedLimit) && typedLimit > 0 ? typedLimit : planned
               await budgetsRepo.upsert({
                 id: editingId ?? undefined,
                 name: values.name.trim(),
@@ -140,14 +143,14 @@ export function BudgetsPage() {
               placeholder="0.00"
             />
           </Field>
-          <Field label="Trip limit" hint="Leave blank to use the planned total.">
+          <Field label="Trip limit" hint="Leave blank to use Money I have, or the Planned Expenses total.">
             <TextInput
               type="number"
               step="0.01"
               min="0.01"
               value={values.limitAmount}
               onChange={(e) => setField('limitAmount', e.target.value)}
-              placeholder={planned > 0 ? String(planned) : '0.00'}
+              placeholder={limit > 0 ? String(limit) : '0.00'}
             />
           </Field>
           <Field label="Start date">
@@ -168,7 +171,11 @@ export function BudgetsPage() {
           </Field>
           <div className="sm:col-span-2 space-y-3">
             <p className="font-body text-base font-semibold tracking-wide text-cyan">
-              Planned trip spend
+              Planned Expenses
+            </p>
+            <p className="font-body text-base text-mute">
+              Money you expect to spend, or already spent, on this trip. It counts toward the trip
+              limit in the Budget Timeline bar.
             </p>
             {items.map((item) => (
               <div key={item.id} className="grid gap-3 sm:grid-cols-[1fr_8rem_auto]">
@@ -201,13 +208,13 @@ export function BudgetsPage() {
                 setItems((current) => [...current, { id: createId(), label: '', amount: 0 }])
               }
             >
-              Add planned spend
+              Add planned expense
             </button>
           </div>
           <div className="sm:col-span-2 space-y-5">
             <PieChart
               slices={slices}
-              title="Planned trip spend"
+              title="Planned Expenses"
               emptyMessage="Enter planned amounts for rideshare, food, events, and the rest to see the pie."
               totalLabel={`Planned ${formatMoney(planned)}`}
             />
@@ -239,7 +246,7 @@ export function BudgetsPage() {
 
       <HudPanel
         title="Budget Timeline"
-        subtitle="Each timeline is a trip window. Expense transactions dated between the start and end fill the bar toward the limit."
+        subtitle="Each timeline is a trip window. Planned Expenses plus expense transactions dated between the start and end fill the bar toward the limit."
       >
         <ul className="space-y-3">
           {rows.length === 0 ? (
@@ -247,7 +254,7 @@ export function BudgetsPage() {
               No trip timelines yet. Plan a trip above and save it.
             </li>
           ) : (
-            rows.map(({ budget: b, spent }) => (
+            rows.map(({ budget: b, spend }) => (
               <li
                 key={b.id}
                 data-testid={`trip-timeline-${b.name}`}
@@ -307,17 +314,21 @@ export function BudgetsPage() {
                 </div>
                 <div className="mt-4">
                   <ProgressBar
-                    spent={spent}
+                    spent={spend.spent}
                     limit={b.limitAmount}
-                    label={`${b.name} spent ${formatMoney(spent)} of ${formatMoney(b.limitAmount)}`}
+                    label={`${b.name} spent ${formatMoney(spend.spent)} of ${formatMoney(b.limitAmount)}`}
                     testId={`trip-progress-${b.name}`}
                   />
+                  <p className="mt-2 font-body text-base text-mute">
+                    Planned Expenses {formatMoney(spend.planned)} + logged transactions{' '}
+                    {formatMoney(spend.logged)}
+                  </p>
                 </div>
                 {plannedSlices(b.plannedItems).length > 0 ? (
                   <div className="mt-5">
                     <PieChart
                       slices={plannedSlices(b.plannedItems)}
-                      title={`${b.name} planned spend`}
+                      title={`${b.name} Planned Expenses`}
                       totalLabel={`Planned ${formatMoney(plannedTotal(b.plannedItems))}`}
                     />
                   </div>
