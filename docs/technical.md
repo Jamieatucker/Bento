@@ -22,7 +22,7 @@
 ## Dev setup
 
 ```bash
-./finance-tracker          # finds Node 18+, starts Vite, opens the pinned browser profile
+./finance-tracker          # finds Node 18+, starts Vite, opens the profile that already has trip data
 ./finance-tracker --check  # prints Node, URL, and the exact browser open command
 # or double-click "Finance Tracker.app" in this folder (one Terminal window, same command)
 
@@ -44,7 +44,7 @@ Node on this machine: system may still be v16; use `~/.local/n/bin/node` (LTS) f
 4. **USD display** — amounts are `number`; formatting is UI-only.
 5. **PWA `display: standalone`** — installable on mobile/desktop for app-like offline use.
 6. **Lazy SheetJS** — `import('xlsx')` only when parsing `.xlsx`; CSV/TSV never pull that chunk.
-7. **Trusted imports only** — community SheetJS has known CVEs; UI warns users; never upload files.
+7. **Trusted imports only** — Excel is parsed with SheetJS **0.20.3** from the official tarball (`https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`), not the abandoned npm `0.18.5` release (prototype pollution and ReDoS). `XLSX.read` skips styles, number formats, and VBA. Files over 15 MB (`MAX_SPREADSHEET_BYTES`) are rejected before parse. Still only open files you trust; nothing is uploaded.
 8. **Lenient column mapping** — headers are normalized and matched loosely, then inferred from cell content; a row is only skipped when a required *value* (amount, or name+limit) is missing, never for an odd header or a blank date. Trade-off: occasional wrong-column guesses, mitigated by per-role override dropdowns (`TARGET_ROLES`) that re-map without re-uploading.
 9. **Chunked writes** — imports commit `BULK_CHUNK_SIZE` (500) rows per transaction. A single huge `bulkAdd` can hit the storage quota and lose everything; chunks keep earlier rows, drive a progress readout, and turn quota failures into "wrote N rows" messages.
 10. **Import creates categories** — a Category column resolves by case-insensitive name and is created when unknown (`categoriesRepo.ensureMany`), so imported rows keep their grouping instead of collapsing into Uncategorized. First spelling seen wins the display name.
@@ -58,9 +58,9 @@ Node on this machine: system may still be v16; use `~/.local/n/bin/node` (LTS) f
 18. **Trip-match toast** — committing or re-dating a transaction whose date falls in a timeline shows a fixed `Toast` for `TRIP_TOAST_MS` (4000). Matching is `timelinesForDate` / `describeTripMatch`. The popup is `position: fixed` and does not change tab or page padding.
 19. **Responsive labels** — primary tabs `flex-wrap` with `break-words` so Command / Subscriptions / Trip Budgets / Transactions / Settings stay visible on a 375px phone. Timeline names on Trip Budgets use `min-w-0 break-words`.
 20. **Single Terminal window** — `Finance Tracker.app/Contents/Resources/open-terminal.applescript` checks `application "Terminal" is running` before any `tell`. Cold launch: `activate` (Terminal opens its own window) → `do script … in window 1`. Warm: plain `do script` (one new window). The old inline `activate` + `do script` left a blank second window.
-21. **Browser profile pin** — `./finance-tracker` opens `open -na "$FINANCE_TRACKER_BROWSER" --args --profile-directory="$FINANCE_TRACKER_PROFILE" URL` (default Brave / `Default`). Values come from env, then `.finance-tracker.local` (`KEY=value`, gitignored), then defaults. Missing browser → `open URL`. Root cause of "trips cleared": the trips were saved in another Brave profile, whose IndexedDB the launcher was not opening.
-22. **Trip retention + durable storage** — `TRIP_RETENTION_DAYS = 2`; `isTripExpired` is `today > endDate + 2` (local calendar dates). `budgetsRepo.purgeExpired` runs in one rw transaction at bootstrap and on `visibilitychange`; failures are logged and never block boot. `requestPersistentStorage` asks for `navigator.storage.persist()` and never throws.
-23. **Trip spend** — `tripSpend(budget, txs)` = `plannedTotal(plannedItems)` + `spentInTimeline`. Shared by the timeline `ProgressBar` and Command `budgetBars`. Blank Trip limit → `resolveTripLimit` (typed → trip cash → planned total) so a trip does not read 100% on save. Trade-off: if a user both plans an amount and logs the same purchase as a transaction, it counts twice; the breakdown line under the bar shows both parts.
+21. **Browser profile** — `./finance-tracker` scans Brave, Chrome, and Edge profile directories for a `localhost:5173` IndexedDB that contains trip records (`plannedItems` / `limitAmount`) and opens the one with the most of those records (`detect_data_profile`). A tiny empty database is ignored. An explicit `FINANCE_TRACKER_BROWSER` / `FINANCE_TRACKER_PROFILE` in the environment or `.finance-tracker.local` wins. `FINANCE_TRACKER_DETECT=0` skips the scan and uses Brave `Default`. Missing browser → `open URL`. `--check` prints which profile and why.
+22. **Trip retention + durable storage** — default is 2 days (`TRIP_RETENTION_DAYS`); Settings stores a whole number 0–3650 in `localStorage` (`loadTripRetentionDays`). `isTripExpired` is `today > endDate + days`. `budgetsRepo.purgeExpired` queries the `endDate` index (`below` the cutoff) instead of reading every trip, archives matches into `removedTrips` (Dexie v3), and drops archive rows after 30 days. A trip the user deletes is not archived. Runs at bootstrap, on tab focus, and when the Settings value is saved. `requestPersistentStorage` asks for `navigator.storage.persist()` and never throws.
+23. **Trip spend** — `tripSpend` = Planned Expenses not marked `logged` + `spentInTimeline`. Items with `logged: true` stay in the plan pie and in `alreadyLogged`, and are left out of the bar. Shared by the timeline `ProgressBar` and Command `budgetBars`. Blank Trip limit → `resolveTripLimit` (typed → trip cash → planned total).
 
 ## Design patterns
 

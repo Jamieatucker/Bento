@@ -26,7 +26,7 @@ flowchart TB
 |-------|----------------|----------|
 | Shell | Layout, nav, offline badge, theme tokens | `src/components/`, `src/App.tsx` |
 | Features | Command (dashboard + Your Money cash planner), Subscriptions, Trip Budgets, Transactions, Settings (import + JSON snapshot) | `src/features/*` |
-| Launchers | `Finance Tracker.app` → `open-terminal.applescript` (one Terminal window) → `./finance-tracker` (Node 18+, Vite, opens the pinned browser profile) | project root |
+| Launchers | `Finance Tracker.app` → `open-terminal.applescript` (one Terminal window) → `./finance-tracker` (Node 18+, Vite, opens the profile that already has trip data) | project root |
 | Charts | D3 layout (`pie` / `arc` / scales) + React SVG; categorical `CHART_PALETTE` | `src/components/charts/` |
 | Data | Schema, FK enforcement, repositories | `src/db/` |
 | Lib | Parsers, money/date helpers, burn/spend series | `src/lib/` |
@@ -75,9 +75,9 @@ erDiagram
 
 **FK policy (app-enforced):** deleting a category nulls or blocks dependents per repository rules; deleting a subscription clears `transaction.subscriptionId`; subscriptions require a valid `categoryId` when set. Trip budgets are date-range timelines (start/end), not category envelopes.
 
-**Trip lifecycle:** a trip is removed only by the user or by `budgetsRepo.purgeExpired` once today is past `endDate + TRIP_RETENTION_DAYS` (2). Trip spend = Planned Expenses (`plannedItems`) + expense transactions inside the window (`tripSpend`).
+**Trip lifecycle:** a trip stays until the user deletes it, or until today is past `endDate` plus the retention days from Settings (default 2). Automatic removal copies the trip into `removedTrips` for 30 days (Dexie v3); a user delete does not. Trip spend = Planned Expenses that are not marked already logged, plus expense transactions inside the window (`tripSpend`).
 
-**Storage scope:** IndexedDB is per browser profile and origin. The launcher pins one profile so every launch sees the same data, and bootstrap calls `navigator.storage.persist()` so the browser does not evict it as best-effort storage.
+**Storage scope:** IndexedDB is per browser profile and origin. The launcher opens the Chromium profile whose `localhost:5173` database already holds trip records (a browser or profile set in config still wins), and bootstrap calls `navigator.storage.persist()` so the browser does not evict it as best-effort storage.
 
 ## Code flow
 
@@ -89,7 +89,7 @@ erDiagram
 
 ## Current workflow (implementation status)
 
-**Shipped:** Vite + React + TS + Tailwind + Dexie + PWA; feature modules + Settings (import + JSON snapshot); WCAG 2 AA cyan/black/grey shell; D3 pie/bar/progress charts; Trip Budgets planner (Planned Expenses) + Budget Timeline; Your Money cash planner on Command; trip retention (end + 2 days) + persistent storage; single-window Mac app + profile-pinned launcher; trip-match toast on Transactions; wrapping tab labels; shared CRUD hooks; lazy `xlsx` chunk; idempotent category seed; unit + E2E tests; docs/diagrams (`diagrams/trip-money-fixes.md`).
+**Shipped:** Vite + React + TS + Tailwind + Dexie + PWA; feature modules + Settings (import, retention days, 30-day removed-trip restore, JSON snapshot); WCAG 2 AA cyan/black/grey shell; D3 pie/bar/progress charts; Trip Budgets planner (Planned Expenses, Already logged) + Budget Timeline; Your Money cash planner on Command; trip retention (Settings, default end + 2 days) + persistent storage; single-window Mac app + launcher that detects the profile with data; SheetJS 0.20.3; trip-match toast on Transactions; wrapping tab labels; shared CRUD hooks; lazy `xlsx` chunk; idempotent category seed; unit + E2E tests; docs/diagrams (`diagrams/trip-money-fixes.md`).
 
 **Runtime path:** `bootstrapDb` (once) → `requestPersistentStorage` → idempotent seed categories → `purgeExpiredTripsSafely` → hash feature → shared hooks + `useLiveQuery` → repository writes → IndexedDB. Spreadsheet `.xlsx` triggers dynamic `import('xlsx')`; ingest target selects transactions, subscriptions, or budgets.
 

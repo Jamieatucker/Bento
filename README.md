@@ -14,14 +14,14 @@ Everything runs on your machine; there is no server account and no API key. Your
 
 In Finder, open this project folder and double-click **Finance Tracker**. One Terminal window opens and starts the app, and your browser opens to [http://localhost:5173/](http://localhost:5173/).
 
-Your data lives in one browser *profile*, so the app always opens in the same one: Brave's **Browsing** profile (directory `Default`) by default. To use a different browser or profile, create `.finance-tracker.local` in this folder:
+Your data lives in one browser *profile*. The app looks through Brave, Chrome, and Edge for the profile that already has Finance Tracker trips on this port, and opens that one. To force a browser or profile, create `.finance-tracker.local` in this folder:
 
 ```
 FINANCE_TRACKER_BROWSER=Brave Browser
 FINANCE_TRACKER_PROFILE=Default
 ```
 
-The profile is the folder name shown at `brave://version` → Profile Path (for example `Profile 4`). Leave `FINANCE_TRACKER_PROFILE` empty for Safari or Firefox, or leave `FINANCE_TRACKER_BROWSER` empty to use your default browser. To move trips from another profile, open the app there, go to **Settings → Download backup .json**, then restore that file in the pinned profile.
+The profile is the folder name shown at `brave://version` → Profile Path (for example `Profile 4`). Leave `FINANCE_TRACKER_PROFILE` empty for Safari or Firefox, or leave `FINANCE_TRACKER_BROWSER` empty to use your default browser. `FINANCE_TRACKER_DETECT=0` skips the scan and uses Brave's Browsing profile. To move trips from another profile, open the app there, go to **Settings → Download backup .json**, then restore that file in the profile you use.
 
 Leave that Terminal window open while you use the app. Press `Ctrl+C` in it (or close the window) when you want to stop. Double-clicking the app again while it is already running just brings the browser back.
 
@@ -90,7 +90,7 @@ With that open, use DevTools → Network → **Offline** (or turn off Wi-Fi) and
 | `npm run dev` | Dev server with hot reload at `:5173` |
 | `npm run build` | Typecheck + production build into `dist/` |
 | `npm run preview` | Serve the built app at `:4173` (needed for offline/PWA testing) |
-| `npm test` | Unit + DB tests (Vitest, 107 tests) |
+| `npm test` | Unit + DB tests (Vitest, 121 tests) |
 | `npm run test:e2e` | Playwright offline-import smoke test against the built app |
 | `npm run lint` | oxlint |
 
@@ -105,7 +105,7 @@ With that open, use DevTools → Network → **Offline** (or turn off Wi-Fi) and
 | `Port 5173 is in use` | An old dev server is still running: `pkill -f vite`, or `npm run dev -- --port 5174` |
 | Blank page after an update | Stale service worker: DevTools → Application → Service Workers → **Unregister**, then hard-reload |
 | Want to start from empty data | DevTools → Application → IndexedDB → delete `FinanceTrackerDB`, then reload (export a backup first) |
-| Trips or other data look missing | You are probably in a different browser profile. Run `./finance-tracker --check` to see which profile it opens, then move data with Settings → backup .json. Finished trips are also removed two days after their end date |
+| Trips or other data look missing | Run `./finance-tracker --check` to see which profile it opens. Move data with Settings → backup .json. Finished trips move to Settings → Removed trips (kept 30 days) after the retention period, which you can change under Finished trips |
 | Two Terminal windows open | Make sure `Finance Tracker.app/Contents/Resources/open-terminal.applescript` is present (the launcher uses it) |
 | Import says "no rows mapped" | Open Settings, then the mapping dropdowns, and point the required roles (marked `*`) at the right columns |
 

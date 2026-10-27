@@ -2,6 +2,18 @@
 
 ## Current focus
 
+Follow-ups shipped on `main`: Already logged checkbox, 30-day removed-trip bin, retention days in Settings, endDate-index cleanup, launcher profile detection, SheetJS 0.20.3.
+
+## Recent changes (2026-10-27) — follow-ups
+
+- `PlannedItem.logged` is optional. `tripSpend` leaves checked items out of the bar and reports them as `alreadyLogged`.
+- Dexie v3 `removedTrips`. `purgeExpired` archives, then prunes rows older than `REMOVED_TRIP_KEEP_DAYS` (30). Settings restores them. User delete does not archive.
+- Retention days: `ft.tripRetention.v1` in localStorage, Settings control, default 2.
+- Launcher scans Chromium profiles unless browser/profile is set or `FINANCE_TRACKER_DETECT=0`.
+- `xlsx` dependency is the official 0.20.3 tarball. Parse cap is 15 MB.
+
+## Current focus (previous)
+
 2026-10-27 batch shipped and merged to `main`: single-window Mac app, profile-pinned launcher, trip retention (end + 2 days) + persistent storage, Planned Expenses in the trip bar, Your Money on Command with Allowance Breakdown + combined Spendable box.
 
 ## Recent changes (2026-10-27) — launcher, trips, Your Money
@@ -80,11 +92,9 @@
 
 ## Next steps
 
-1. User: move trips from Brave "Content" to "Browsing" (Settings → Download backup .json in Content, restore in Browsing via `./finance-tracker`).
-2. Optional: per-item "already logged" flag to avoid double counting planned + transaction.
-3. Optional: retention-days setting and soft-delete/undo for auto-removed trips.
-4. Optional: persist a saved column mapping per target for repeat imports.
-5. Optional: extend E2E to subscriptions/budgets targets and an XLSX fixture.
+1. Optional: persist a saved column mapping per target for repeat imports.
+2. Optional: extend E2E to subscriptions/budgets targets and an XLSX fixture.
+3. If `./finance-tracker --check` opens the wrong profile, set `FINANCE_TRACKER_PROFILE` in `.finance-tracker.local`. Detection prefers the database with the most trip-record markers, then the larger file.
 
 ## Open questions
 

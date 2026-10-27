@@ -28,7 +28,7 @@ Inspiration: modular trackers such as [Fina Money](https://www.fina.money/blog/b
 4. **Relational integrity**: categories, subscriptions, budgets, and transactions linked via foreign-key-style fields + cascade rules in the data layer (IndexedDB has no native FKs; Dexie + app logic enforce them).
 5. **Modular**: add/remove feature folders without rewriting the shell.
 6. **Local backup**: JSON snapshot export/restore without a cloud provider.
-7. **One-click launch**: `Finance Tracker.app` / `./finance-tracker` open one Terminal window running the server and the app in one pinned browser profile.
+7. **One-click launch**: `Finance Tracker.app` / `./finance-tracker` open one Terminal window running the server and the app in the browser profile that already holds trip data (a config or environment profile still wins).
 
 ## Requirements — 2026-10-27 batch
 

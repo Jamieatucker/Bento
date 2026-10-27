@@ -5,8 +5,8 @@ Six fixes shipped together. Diagram: `diagrams/trip-money-fixes.md`.
 ## What it does
 
 1. **One Terminal window.** Double-clicking `Finance Tracker.app` opens exactly one Terminal window running the server, whether or not Terminal was already open.
-2. **Trips stay until two days after they end.** A trip ending Oct 20 is kept through Oct 22 and removed on Oct 23. In-progress and future trips are never removed. Each timeline row shows "Kept until …". The launcher always opens the same browser profile, so trips no longer look "gone".
-3. **Planned Expenses fill the trip bar.** Trip spend = Planned Expenses + expense transactions dated inside the trip. Editing a trip's amounts and saving updates the bar instead of leaving $0. A blank Trip limit uses the trip's "Money I have", then the planned total.
+2. **Trips stay through the retention window.** Default is two days after the end date (Settings can change it). A finished trip then sits in Removed trips for 30 days. The launcher opens the profile that already has the data.
+3. **Planned Expenses fill the trip bar.** Trip spend = planned amounts not marked Already logged, plus expense transactions inside the trip. A blank Trip limit uses the trip's "Money I have", then the planned total.
 4. **"Planned trip spend" is now "Planned Expenses".**
 5. **Your Money lives on Command**, right under the summary tiles.
 6. **Simpler Your Money summary.** "Allowance Breakdown" leads with the selected period unit (each week / month / year), then per day and the other units. "Spendable" and "Status" are one box; the overcommitted warning appears under the total only when spending exceeds cash.
@@ -16,16 +16,16 @@ Six fixes shipped together. Diagram: `diagrams/trip-money-fixes.md`.
 | Fix | Code |
 |-----|------|
 | Single window | `Finance Tracker.app/Contents/Resources/open-terminal.applescript`. A cold launch of Terminal opens its own window, so the script runs the command in `window 1` instead of letting `do script` open a second. |
-| Profile pin | `finance-tracker` → `open_command` / `open_app`. Default: Brave, profile directory `Default` ("Browsing"). |
-| Retention | `src/lib/tripRetention.ts` (`TRIP_RETENTION_DAYS`, `tripKeptUntil`, `isTripExpired`) + `budgetsRepo.purgeExpired`. Runs in `bootstrapDb` and whenever the tab becomes visible (`App.tsx`). |
+| Profile | `finance-tracker` scans Brave, Chrome, and Edge for a `localhost:5173` database with trip records. A profile set in config or the environment wins. |
+| Retention | Settings stores the day count (default 2). `purgeExpired` uses the `endDate` index and moves finished trips into `removedTrips` for 30 days. |
 | Durable storage | `src/lib/storagePersist.ts` calls `navigator.storage.persist()` at bootstrap. |
 | Trip spend | `tripSpend` in `src/lib/budgetSpend.ts`, used by Trip Budgets and the Command bar chart. `resolveTripLimit` in `src/lib/tripPlan.ts`. |
 | Your Money | `src/features/dashboard/CashPlanPanel.tsx`; `allowanceBreakdown`, `overcommitMessage`, `perYear` in `src/lib/cashPlan.ts`. |
 
 ## How to edit
 
-- **Retention length:** change `TRIP_RETENTION_DAYS`. Set it very high to effectively disable auto-delete.
-- **Browser or profile:** create `.finance-tracker.local` in the project root (gitignored):
+- **Retention length:** Settings → Finished trips. Default is 2. `0` removes a trip the day after it ends.
+- **Browser or profile:** create `.finance-tracker.local` in the project root (gitignored) to override detection:
   ```
   FINANCE_TRACKER_BROWSER=Brave Browser
   FINANCE_TRACKER_PROFILE=Default
@@ -37,9 +37,9 @@ Six fixes shipped together. Diagram: `diagrams/trip-money-fixes.md`.
 
 ## Moving trips between browser profiles
 
-Open the old profile → Settings → **Download backup .json**. Then open the app via `./finance-tracker` (pinned profile) → Settings → restore that file. Restore replaces all data, so back up the target first if it has anything.
+Open the old profile → Settings → **Download backup .json**. Then open the app via `./finance-tracker` → Settings → restore that file. Restore replaces all data, so back up the target first if it has anything.
 
 ## Tests
 
-- Unit: `tests/launcherTerminal`, `launcherProfile`, `tripRetention`, `tripExpenses`, `yourMoney`, `cashPlan`.
+- Unit: `tests/launcherTerminal`, `launcherProfile`, `tripRetention`, `tripExpenses`, `removedTrips`, `yourMoney`, `cashPlan`.
 - E2E: `e2e/trip-budgets.spec.ts` (edit trip → bar keeps Planned Expenses) and `e2e/your-money.spec.ts`.

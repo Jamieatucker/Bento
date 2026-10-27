@@ -32,12 +32,12 @@ Offline PWA for **subscriptions**, **trip budgets** (date-range timelines + vaca
 
 IndexedDB has no SQL FKs; repositories validate IDs and cascade on delete. Category seed uses stable IDs + an in-flight lock so React StrictMode cannot double-`bulkAdd`.
 
-**SheetJS risk:** only open trusted spreadsheets; community `xlsx` has known advisories. Parsing is local-only.
+**SheetJS:** Excel uses the official 0.20.3 build (the npm 0.18.5 package had prototype-pollution and ReDoS advisories). Files over 15 MB are rejected. Parsing stays on this device; only open files you trust.
 
 ## How to edit
 
 1. New feature: folder under `src/features/`, tab in `NavTabs`, branch in `App.tsx`; reuse `useFormFields` / `useCrudSubmit`.
-2. Schema: bump Dexie version carefully for offline users (trip timelines are v2: `startDate`/`endDate`/`plannedItems`).
+2. Schema: bump Dexie version carefully for offline users (trip timelines are v2; the 30-day restore bin is v3 `removedTrips`).
 3. Import aliases: extend the `*_KEYS` header lists or `TARGET_ROLES` (which drives the override dropdowns) in `spreadsheetParse.ts`.
 4. Backup shape: `src/lib/backup.ts` (`version: 1`).
 5. Tests: unit in `tests/` (`npm test`); offline import smoke in `e2e/` (`npm run test:e2e`).

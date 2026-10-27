@@ -15,7 +15,9 @@ Living journal for this **offline finance tracker** PWA. Do not mix patterns fro
 - **Idempotent seeds** with stable IDs + a single bootstrap promise — never race `bulkAdd` under StrictMode.
 - Feature modules under `src/features/<name>`; shared form/live hooks in `src/hooks/`.
 - Pure parsers and money/period/backup helpers in `src/lib/` — unit-test without the browser DB when possible.
-- Dynamic `import('xlsx')` only for Excel; CSV/TSV stay sync and small.
+- Dynamic `import('xlsx')` only for Excel; CSV/TSV stay sync and small. Pin SheetJS to the official patched tarball, not the stale npm 0.18.5 release.
+- A planned amount and a logged transaction are the same purchase only when the user checks Already logged. Do not guess a match.
+- Automatic trip removal is recoverable for 30 days. A delete the user clicks is not.
 - **User data ingest is lenient**: normalize + substring-match headers, infer roles from cell content, default missing dates to today, and show the detected column plan. Reject a row only when a required value is absent.
 - **Guessing needs an escape hatch**: pair inference with per-role override dropdowns so a wrong guess is corrected in place, never by re-uploading.
 - Bulk writes go through `bulkAddChunked` (500/transaction) — never hand a whole workbook to one `bulkAdd`.

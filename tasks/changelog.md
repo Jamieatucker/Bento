@@ -2,6 +2,18 @@
 
 ## 2026-10-27
 
+### Follow-ups: already logged, 30-day restore, retention setting, profile detection, SheetJS
+
+- **Already logged.** Each Planned Expense has a checkbox. Checked amounts stay in the plan pie and are left out of the trip progress bar, so a purchase that is also a transaction is not counted twice. The bar notes the amount that was skipped.
+- **30-day restore bin.** Automatic cleanup moves a finished trip into `removedTrips` (Dexie v3) instead of dropping it. Settings lists those trips with Restore and Delete now, plus a JSON download. Rows older than 30 days are deleted on the next cleanup. Deleting a trip yourself does not archive it. Full JSON snapshots include the bin when it exists; older backups leave the bin alone.
+- **Retention is a setting.** Settings → Finished trips, whole days 0–3650, default 2, stored in `localStorage`. Saving it runs cleanup immediately. The "Kept until" line uses the same value.
+- **Cleanup uses the endDate index** (`where('endDate').below(cutoff)`) instead of reading every trip. Blank end dates still fall through that range and are checked against the start date.
+- **Launcher picks the profile that already has data.** Brave, Chrome, and Edge are scanned for a `localhost:5173` database with trip records. A profile or browser set in `.finance-tracker.local` or the environment still wins. `FINANCE_TRACKER_DETECT=0` keeps the Brave Default fallback. `./finance-tracker --check` prints the choice.
+- **SheetJS 0.20.3.** Replaced the abandoned npm `xlsx@0.18.5` (prototype pollution and ReDoS advisories) with the official patched build. The parser skips styles and macros, and files over 15 MB are rejected. `npm audit --omit=dev` reports no vulnerabilities.
+- Tests: 121 unit, 5 Playwright.
+
+## 2026-10-27
+
 ### Launcher, trip persistence, Planned Expenses, Your Money on Command
 
 - **One Terminal window.** `Finance Tracker.app` now runs `Contents/Resources/open-terminal.applescript`. When Terminal was not running, a cold launch opened Terminal's own default window *and* a second `do script` window (the blank one). The script now reuses that startup window, and opens one new window when Terminal is already running. Verified live: cold launch → 1 window running the server.

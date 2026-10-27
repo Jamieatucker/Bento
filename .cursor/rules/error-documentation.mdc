@@ -40,10 +40,10 @@ Major failure points and resolutions for this project. Append new entries; do no
 
 ## F5. SheetJS (`xlsx`) security advisory
 
-- **Context**: Community `xlsx` reports high-severity issues for untrusted files.
-- **Symptom**: `npm audit` / supply-chain risk if users open hostile workbooks.
-- **Resolution**: Lazy-load only on `.xlsx`; warn in Import UI + `docs/technical.md`; never upload; prefer CSV/TSV when possible; only open trusted files.
-- **State**: Documented / accepted for v1 local-only use.
+- **Context**: The npm `xlsx@0.18.5` package has prototype-pollution and ReDoS advisories and is no longer updated on npm.
+- **Symptom**: `npm audit` flags `xlsx` when the app parses untrusted workbooks.
+- **Resolution**: Depend on the official SheetJS 0.20.3 tarball. `XLSX.read` skips styles, number formats, and VBA. Files over 15 MB are rejected before parse. Still only open files you trust; nothing is uploaded.
+- **State**: Resolved (`package.json`, `src/lib/spreadsheetParse.ts`); covered by `tests/spreadsheetParse.test.ts`. `npm audit --omit=dev` is clean. Dev-dependency advisories remain and are unrelated.
 
 ## F12. UTC `toISOString` dates vs local trip windows
 

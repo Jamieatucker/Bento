@@ -16,10 +16,11 @@ flowchart TD
   Reuse --> Script
   Shell[Typed in Terminal] --> Script
   Script --> Vite[Vite dev server :5173]
-  Script --> Open{Pinned browser installed?}
-  Open -->|yes| Pinned["open -na Brave --profile-directory=Default"]
-  Open -->|no| Default[open URL in system default]
-  Pinned --> IDB[(One IndexedDB per profile)]
+  Script --> Detect{Config or env sets a profile?}
+  Detect -->|yes| Chosen[Open that browser and profile]
+  Detect -->|no| Scan[Scan Brave Chrome Edge for trip data]
+  Scan --> Chosen
+  Chosen --> IDB[(One IndexedDB per profile)]
 ```
 
 ## 2. Trip lifecycle
@@ -28,18 +29,21 @@ flowchart TD
 flowchart LR
   Save[Save trip] --> Store[(budgets store)]
   Boot[App start / tab visible] --> Persist["navigator.storage.persist()"]
-  Boot --> Purge[budgetsRepo.purgeExpired]
-  Purge --> Check{"today > endDate + 2 days?"}
+  Boot --> Purge["purgeExpired: endDate index"]
+  Purge --> Check{"today > endDate + retention days?"}
   Check -->|no| Keep[Keep: shows 'Kept until …']
-  Check -->|yes| Delete[bulkDelete]
-  User[User clicks Delete] --> Delete
+  Check -->|yes| Bin[(removedTrips, 30 days)]
+  Bin --> Restore[Settings: Restore]
+  Restore --> Store
+  User[User clicks Delete] --> Gone[Removed, not archived]
+  Bin --> Forget[Dropped after 30 days]
 ```
 
 ## 3. Trip progress bar and Your Money
 
 ```mermaid
 flowchart TB
-  Planned[Planned Expenses] --> Spend[tripSpend]
+  Planned[Planned Expenses not already logged] --> Spend[tripSpend]
   Txns[Expense transactions in start..end] --> Spend
   Spend --> TripBar[Trip Budgets: timeline bar]
   Spend --> CmdBars[Command: trip bars]
@@ -58,7 +62,7 @@ flowchart TB
 ## Reading the diagram
 
 1. The bundled AppleScript checks whether Terminal is running before talking to it, so a cold launch reuses Terminal's startup window.
-2. Browser data is per profile. Pinning the profile keeps every launch on the same IndexedDB.
-3. Trips are removed only by the user or by the retention check. Persistent storage keeps the browser from evicting them.
+2. Browser data is per profile. The launcher opens the profile that already has trip data, unless config or the environment names one.
+3. Finished trips move to a 30-day restore list. A trip you delete yourself does not. Persistent storage keeps the browser from evicting them.
 4. One `tripSpend` number drives both the Trip Budgets bar and the Command chart, so the tabs never disagree.
 5. Your Money is on Command and reads the same trips and subscriptions it did before.
