@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavTabs, type FeatureId } from './components/NavTabs'
 import { OfflineBadge } from './components/OfflineBadge'
-import { bootstrapDb } from './db/repositories'
+import { bootstrapDb, purgeExpiredTripsSafely } from './db/repositories'
 import { Dashboard } from './features/dashboard/Dashboard'
 import { BudgetsPage } from './features/budgets'
 import { ImportPage } from './features/import'
@@ -34,6 +34,14 @@ export default function App() {
         setBootError(err instanceof Error ? err.message : 'Database bootstrap failed')
         setReady(true)
       })
+  }, [])
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void purgeExpiredTripsSafely()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
 
   useEffect(() => {

@@ -18,6 +18,7 @@ import { formatMoney } from '../../lib/money'
 import { monthlySubscriptionBurn } from '../../lib/subscriptionBurn'
 import { spentInTimeline } from '../../lib/budgetSpend'
 import { defaultPlannedItems, plannedSlices, plannedTotal, plannedVsCash } from '../../lib/tripPlan'
+import { tripKeptUntil } from '../../lib/tripRetention'
 import { CashPlanPanel } from './CashPlanPanel'
 
 function cloneItems(items: PlannedItem[]): PlannedItem[] {
@@ -264,6 +265,11 @@ export function BudgetsPage() {
                       {b.startDate} → {b.endDate}
                       {b.cashOnHand > 0 ? ` · cash ${formatMoney(b.cashOnHand)}` : ''}
                     </p>
+                    {tripKeptUntil(b) ? (
+                      <p className="font-body text-base text-mute">
+                        Kept until {tripKeptUntil(b)}, then removed automatically.
+                      </p>
+                    ) : null}
                     <div className="mt-3 flex flex-wrap gap-4">
                       <InlineDateField
                         label="Start date"
