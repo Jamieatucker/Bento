@@ -169,10 +169,11 @@ export function BudgetsPage() {
             </p>
             <p className="font-body text-base text-mute">
               Money you expect to spend, or already spent, on this trip. It counts toward the trip
-              limit in the Budget Timeline bar.
+              limit in the Budget Timeline bar. Check Already logged when that purchase is also a
+              transaction, so the bar does not count it twice. It still shows in the plan pie.
             </p>
             {items.map((item) => (
-              <div key={item.id} className="grid gap-3 sm:grid-cols-[1fr_8rem_auto]">
+              <div key={item.id} className="grid gap-3 sm:grid-cols-[1fr_8rem_auto_auto] sm:items-center">
                 <TextInput
                   aria-label="Planned category"
                   value={item.label}
@@ -186,6 +187,16 @@ export function BudgetsPage() {
                   value={item.amount ? String(item.amount) : ''}
                   onChange={(e) => setItem(item.id, { amount: Number(e.target.value) || 0 })}
                 />
+                <label className="flex min-h-11 items-center gap-2 font-body text-base text-ink">
+                  <input
+                    type="checkbox"
+                    className="size-5 accent-cyan"
+                    checked={item.logged === true}
+                    aria-label={`Already logged: ${item.label || 'planned category'}`}
+                    onChange={(e) => setItem(item.id, { logged: e.target.checked })}
+                  />
+                  Already logged
+                </label>
                 <button
                   type="button"
                   className="ft-btn border-2 border-grey text-mute"
@@ -316,6 +327,9 @@ export function BudgetsPage() {
                   <p className="mt-2 font-body text-base text-mute">
                     Planned Expenses {formatMoney(spend.planned)} + logged transactions{' '}
                     {formatMoney(spend.logged)}
+                    {spend.alreadyLogged > 0
+                      ? ` · ${formatMoney(spend.alreadyLogged)} already logged, not counted again`
+                      : ''}
                   </p>
                 </div>
                 {plannedSlices(b.plannedItems).length > 0 ? (

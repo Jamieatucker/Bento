@@ -28,19 +28,26 @@ export function spentInTimeline(budget: Budget, transactions: Transaction[]): nu
 }
 
 export interface TripSpend {
-  /** Planned Expenses entered on the trip. */
+  /** Planned Expenses that are not marked already logged. */
   planned: number
+  /** Planned amounts the user marked as already logged, excluded from `spent`. */
+  alreadyLogged: number
   /** Expense transactions dated inside the trip window. */
   logged: number
   spent: number
 }
 
-/** What a trip has spent: its Planned Expenses plus in-window expense transactions. */
+/**
+ * Trip spend is Planned Expenses plus in-window expense transactions.
+ * Items marked `logged` are left out of the planned half so the same purchase
+ * is not counted again when it is also a transaction.
+ */
 export function tripSpend(budget: Budget, transactions: Transaction[]): TripSpend {
   const row = normalizeBudget(budget)
-  const planned = plannedTotal(row.plannedItems)
+  const planned = plannedTotal(row.plannedItems.filter((item) => item.logged !== true))
+  const alreadyLogged = plannedTotal(row.plannedItems.filter((item) => item.logged === true))
   const logged = spentInTimeline(row, transactions)
-  return { planned, logged, spent: planned + logged }
+  return { planned, alreadyLogged, logged, spent: planned + logged }
 }
 
 export const TRIP_TOAST_MS = 4000
