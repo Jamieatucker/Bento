@@ -111,15 +111,35 @@ export function parseDelimitedText(text: string, kind: 'csv' | 'tsv'): ParsedShe
   return matrixToSheet(splitDelimited(text, delimiter), kind)
 }
 
+/** Reject workbooks large enough to be a denial-of-service against the parser. */
+export const MAX_SPREADSHEET_BYTES = 15 * 1024 * 1024
+
+export function assertSpreadsheetSize(bytes: number): void {
+  if (!Number.isFinite(bytes) || bytes > MAX_SPREADSHEET_BYTES) {
+    throw new Error(
+      `Spreadsheet is too large. The limit is ${MAX_SPREADSHEET_BYTES / (1024 * 1024)} MB.`,
+    )
+  }
+}
+
 /**
  * Parse an .xlsx buffer. Dynamically imports SheetJS so the main bundle stays lean.
- * Advisory: only open files you trust — the community `xlsx` package has known CVEs.
+ * The dependency is the patched 0.20.3 build (prototype pollution and ReDoS fixes);
+ * only open files you trust anyway. Values only: styles, number formats, and VBA are skipped.
  */
 export async function parseXlsxArrayBuffer(
   buffer: ArrayBuffer | Uint8Array,
 ): Promise<ParsedSheet> {
+  assertSpreadsheetSize(buffer.byteLength)
   const XLSX = await import('xlsx')
-  const workbook = XLSX.read(buffer, { type: 'array', cellDates: true })
+  const workbook = XLSX.read(buffer, {
+    type: 'array',
+    cellDates: true,
+    cellStyles: false,
+    cellNF: false,
+    cellHTML: false,
+    bookVBA: false,
+  })
   const sheetName = workbook.SheetNames[0]
   if (!sheetName) {
     return { headers: [], rows: [], kind: 'xlsx' }
@@ -158,9 +178,11 @@ export async function parseSpreadsheetFile(file: File): Promise<ParsedSheet> {
     throw new Error('Unsupported file type. Use .csv, .tsv, or .xlsx')
   }
   if (kind === 'xlsx') {
+    assertSpreadsheetSize(file.size)
     const buffer = await file.arrayBuffer()
     return parseXlsxArrayBuffer(buffer)
   }
+  assertSpreadsheetSize(file.size)
   const text = await file.text()
   return parseDelimitedText(text, kind)
 }

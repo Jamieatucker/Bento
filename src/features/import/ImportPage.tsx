@@ -231,8 +231,9 @@ export function ImportPage() {
         subtitle="Accepts .csv, .tsv, and .xlsx — commit rows to transactions, subscriptions, or trip budgets. SheetJS loads only for .xlsx."
       >
         <p className="mb-4 font-body text-lg leading-relaxed text-mute">
-          Security: only import spreadsheets you trust. The community SheetJS (`xlsx`) package has
-          known advisories for malicious files — parsing is local-only and never uploads your data.
+          Security: only import spreadsheets you trust. Excel files are read on this device with
+          SheetJS 0.20.3 (the build that fixes the prototype-pollution and ReDoS advisories in the
+          old 0.18.5 package). Files over 15 MB are rejected, and nothing is uploaded.
         </p>
 
         <div className="mb-4 max-w-sm">

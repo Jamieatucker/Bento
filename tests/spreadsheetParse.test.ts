@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import {
+  assertSpreadsheetSize,
   detectSpreadsheetKind,
+  MAX_SPREADSHEET_BYTES,
   mapSheetForTarget,
   mapSheetToBudgets,
   mapSheetToSubscriptions,
@@ -20,6 +23,20 @@ import * as XLSX from 'xlsx'
 const TODAY = '2026-09-08'
 
 describe('spreadsheet detect + parse', () => {
+  it('uses SheetJS 0.20.2 or newer, past the 0.18.5 advisories', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../node_modules/xlsx/package.json', import.meta.url), 'utf8')) as {
+      version: string
+    }
+    const [major, minor, patch] = pkg.version.split('.').map(Number)
+    expect(major).toBe(0)
+    expect(minor > 20 || (minor === 20 && patch >= 2)).toBe(true)
+  })
+
+  it('rejects a spreadsheet over 15 MB before parsing it', () => {
+    expect(() => assertSpreadsheetSize(MAX_SPREADSHEET_BYTES)).not.toThrow()
+    expect(() => assertSpreadsheetSize(MAX_SPREADSHEET_BYTES + 1)).toThrow(/15 MB/)
+  })
+
   it('detects allowed extensions and MIME types', () => {
     expect(detectSpreadsheetKind('ledger.csv')).toBe('csv')
     expect(detectSpreadsheetKind('ledger.TSV')).toBe('tsv')
