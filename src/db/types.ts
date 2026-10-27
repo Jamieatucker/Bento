@@ -52,6 +52,15 @@ export interface Budget {
   categoryId?: string | null
 }
 
+/** A trip removed by the retention cleanup, kept so it can be restored. */
+export interface RemovedTrip {
+  id: string
+  name: string
+  /** ISO timestamp of the automatic removal. */
+  removedAt: string
+  budget: Budget
+}
+
 export interface Transaction {
   id: string
   date: string

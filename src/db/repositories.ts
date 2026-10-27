@@ -1,10 +1,12 @@
 import type { Table } from 'dexie'
 import { db } from './database'
-import type { Budget, Category, Subscription, Transaction } from './types'
+import type { Budget, Category, RemovedTrip, Subscription, Transaction } from './types'
 import { normalizeBudget, normalizePlannedItems } from '../lib/budgetNormalize'
 import { createId, nowIso, todayIsoDate } from '../lib/id'
 import { requestPersistentStorage } from '../lib/storagePersist'
+import { isRemovedTripExpired, REMOVED_TRIP_KEEP_DAYS } from '../lib/removedTrips'
 import { expiredTripIds, loadTripRetentionDays, retentionCutoff } from '../lib/tripRetention'
+import { addDaysIso } from '../lib/budgetPeriod'
 import {
   budgetMatchKey,
   emptyWriteResult,
@@ -351,21 +353,39 @@ export const budgetsRepo = {
   },
 
   /**
-   * Delete trips past the retention window. Uses the `endDate` index
-   * (`below` the cutoff) instead of reading every trip. Blank end dates
-   * fall through and are checked against the start date. Returns how many
-   * were removed.
+   * Move trips past the retention window into `removedTrips`, then drop archive
+   * rows older than `REMOVED_TRIP_KEEP_DAYS`. The `endDate` index limits the
+   * read to candidates. Blank end dates fall through that range and are checked
+   * against the start date. Returns how many trips were archived.
    */
   async purgeExpired(
     today: string = todayIsoDate(),
     retentionDays: number = loadTripRetentionDays(),
   ): Promise<number> {
     const cutoff = retentionCutoff(today, retentionDays)
-    return db.transaction('rw', db.budgets, async () => {
+    const archiveBefore = addDaysIso(today, -REMOVED_TRIP_KEEP_DAYS)
+    return db.transaction('rw', db.budgets, db.removedTrips, async () => {
       const candidates = await db.budgets.where('endDate').below(cutoff).toArray()
-      const ids = expiredTripIds(candidates.map(normalizeBudget), today, retentionDays)
-      if (ids.length > 0) await db.budgets.bulkDelete(ids)
-      return ids.length
+      const expired = candidates
+        .map(normalizeBudget)
+        .filter((row) => expiredTripIds([row], today, retentionDays).includes(row.id))
+      if (expired.length > 0) {
+        const removedAt = nowIso()
+        const archived: RemovedTrip[] = expired.map((budget) => ({
+          id: budget.id,
+          name: budget.name,
+          removedAt,
+          budget,
+        }))
+        await db.removedTrips.bulkPut(archived)
+        await db.budgets.bulkDelete(expired.map((row) => row.id))
+      }
+      const stale = await db.removedTrips.where('removedAt').below(archiveBefore).toArray()
+      const forgotten = stale.filter((row) => isRemovedTripExpired(row.removedAt, today))
+      if (forgotten.length > 0) {
+        await db.removedTrips.bulkDelete(forgotten.map((row) => row.id))
+      }
+      return expired.length
     })
   },
 
@@ -419,6 +439,27 @@ export const budgetsRepo = {
 
     result.written = await bulkPutChunked(db.budgets, rows, onProgress)
     return result
+  },
+}
+
+export const removedTripsRepo = {
+  async list(): Promise<RemovedTrip[]> {
+    return db.removedTrips.orderBy('removedAt').reverse().toArray()
+  },
+
+  /** Put the trip back on the Trip Budgets tab and drop the archive row. */
+  async restore(id: string): Promise<void> {
+    await db.transaction('rw', db.budgets, db.removedTrips, async () => {
+      const row = await db.removedTrips.get(id)
+      if (!row) return
+      await db.budgets.put(normalizeBudget(row.budget))
+      await db.removedTrips.delete(id)
+    })
+  },
+
+  /** Drop an archive row before the 30 days are up. */
+  async forget(id: string): Promise<void> {
+    await db.removedTrips.delete(id)
   },
 }
 

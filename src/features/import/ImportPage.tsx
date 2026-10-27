@@ -19,6 +19,7 @@ import {
 } from '../../lib/backup'
 import { todayIsoDate } from '../../lib/id'
 import { describeWriteResult, emptyWriteResult } from '../../lib/importMatch'
+import { RemovedTripsPanel } from './RemovedTripsPanel'
 import { TripRetentionSetting } from './TripRetentionSetting'
 import {
   describePlan,
@@ -404,6 +405,7 @@ export function ImportPage() {
       </HudPanel>
 
       <TripRetentionSetting />
+      <RemovedTripsPanel />
 
       <HudPanel
         title="Settings · JSON snapshot"
@@ -432,7 +434,9 @@ export function ImportPage() {
           </label>
         </div>
         <p className="mt-3 font-body text-lg text-mute">
-          Restore replaces all local stores. Prefer exporting before restore.
+          Restore replaces categories, subscriptions, trip budgets, and transactions.
+          Removed trips in the file replace the 30-day list; a backup from before that
+          list leaves it as it is. Prefer exporting before restore.
         </p>
         {backupSubmit.error ? (
           <p className="mt-3 font-body text-lg text-danger" role="alert">

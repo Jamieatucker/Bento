@@ -1,5 +1,5 @@
 import { db } from '../db/database'
-import type { Budget, Category, Subscription, Transaction } from '../db/types'
+import type { Budget, Category, RemovedTrip, Subscription, Transaction } from '../db/types'
 import { normalizeBudget } from './budgetNormalize'
 import { nowIso } from './id'
 
@@ -12,6 +12,8 @@ export interface FinanceBackup {
   subscriptions: Subscription[]
   budgets: Budget[]
   transactions: Transaction[]
+  /** Present when the snapshot includes the 30-day removed-trip bin. */
+  removedTrips?: RemovedTrip[]
 }
 
 export function isFinanceBackup(value: unknown): value is FinanceBackup {
@@ -28,11 +30,12 @@ export function isFinanceBackup(value: unknown): value is FinanceBackup {
 }
 
 export async function buildBackup(): Promise<FinanceBackup> {
-  const [categories, subscriptions, budgets, transactions] = await Promise.all([
+  const [categories, subscriptions, budgets, transactions, removedTrips] = await Promise.all([
     db.categories.toArray(),
     db.subscriptions.toArray(),
     db.budgets.toArray(),
     db.transactions.toArray(),
+    db.removedTrips.toArray(),
   ])
   return {
     version: BACKUP_VERSION,
@@ -41,6 +44,7 @@ export async function buildBackup(): Promise<FinanceBackup> {
     subscriptions,
     budgets,
     transactions,
+    removedTrips,
   }
 }
 
@@ -69,6 +73,7 @@ export async function restoreBackup(backup: FinanceBackup): Promise<void> {
     db.subscriptions,
     db.budgets,
     db.transactions,
+    db.removedTrips,
     async () => {
       await Promise.all([
         db.transactions.clear(),
@@ -80,6 +85,10 @@ export async function restoreBackup(backup: FinanceBackup): Promise<void> {
       await db.subscriptions.bulkPut(backup.subscriptions)
       await db.budgets.bulkPut(backup.budgets.map((b) => normalizeBudget(b as Budget)))
       await db.transactions.bulkPut(backup.transactions)
+      if (Array.isArray(backup.removedTrips)) {
+        await db.removedTrips.clear()
+        await db.removedTrips.bulkPut(backup.removedTrips)
+      }
     },
   )
 }
