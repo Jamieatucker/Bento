@@ -26,6 +26,8 @@ test('plans a trip timeline and in-range transactions fill the progress bar', as
   await expect(page.getByText('Budget Envelope')).toHaveCount(0)
   await expect(page.getByLabel('Category', { exact: true })).toHaveCount(0)
   await expect(page.getByLabel('Period', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Planned Expenses', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Planned trip spend')).toHaveCount(0)
   await expect(page.getByLabel('Start date').first()).toBeVisible()
   await expect(page.getByLabel('End date').first()).toBeVisible()
 
@@ -37,9 +39,16 @@ test('plans a trip timeline and in-range transactions fill the progress bar', as
 
   const timeline = page.getByTestId('trip-timeline-Hawaii')
   await expect(timeline).toBeVisible()
-  await expect(timeline).toContainText('$0.00 / $200.00')
-  await expect(timeline.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
-  await expect(page.getByRole('img', { name: /Hawaii planned spend/ })).toBeVisible()
+  await expect(timeline).toContainText('$200.00 / $1,000.00')
+  await expect(timeline.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '20')
+  await expect(page.getByRole('img', { name: /Hawaii Planned Expenses/ })).toBeVisible()
+
+  await timeline.getByRole('button', { name: 'Edit' }).click()
+  await page.getByLabel('Amount for Lodging').fill('300')
+  await page.getByRole('button', { name: 'Save timeline changes' }).click()
+  await expect(timeline).toContainText('$500.00 / $1,000.00')
+  await expect(timeline).toContainText('Planned Expenses $500.00 + logged transactions $0.00')
+  await expect(timeline.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50')
 
   await gotoTab(page, 'Transactions')
   await page.getByLabel('Description').fill('Airport Uber')
@@ -52,6 +61,7 @@ test('plans a trip timeline and in-range transactions fill the progress bar', as
 
   await gotoTab(page, 'Trip Budgets')
   const after = page.getByTestId('trip-timeline-Hawaii')
-  await expect(after).toContainText('$40.00 / $200.00')
-  await expect(after.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '20')
+  await expect(after).toContainText('$540.00 / $1,000.00')
+  await expect(after).toContainText('Planned Expenses $500.00 + logged transactions $40.00')
+  await expect(after.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '54')
 })

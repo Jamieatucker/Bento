@@ -27,6 +27,17 @@ export function plannedSlices(items: PlannedItem[]): ChartSlice[] {
     .sort((a, b) => b.value - a.value)
 }
 
+/**
+ * Trip limit used when saving: the typed limit, else the trip's cash on hand,
+ * else the Planned Expenses total. Planned Expenses count as spend, so using
+ * them as the limit would read 100% the moment a trip is saved.
+ */
+export function resolveTripLimit(typedLimit: number, cashOnHand: number, planned: number): number {
+  if (Number.isFinite(typedLimit) && typedLimit > 0) return typedLimit
+  if (Number.isFinite(cashOnHand) && cashOnHand > 0) return cashOnHand
+  return Number.isFinite(planned) && planned > 0 ? planned : 0
+}
+
 export interface PlannedVsCash {
   cash: number
   planned: number

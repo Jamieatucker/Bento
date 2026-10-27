@@ -1,6 +1,7 @@
 import type { Budget, Transaction } from '../db/types'
 import { normalizeBudget } from './budgetNormalize'
 import { budgetUtilization, isDateInWindow } from './budgetPeriod'
+import { plannedTotal } from './tripPlan'
 
 export interface BudgetBar {
   id: string
@@ -26,6 +27,22 @@ export function spentInTimeline(budget: Budget, transactions: Transaction[]): nu
     .reduce((sum, t) => sum + t.amount, 0)
 }
 
+export interface TripSpend {
+  /** Planned Expenses entered on the trip. */
+  planned: number
+  /** Expense transactions dated inside the trip window. */
+  logged: number
+  spent: number
+}
+
+/** What a trip has spent: its Planned Expenses plus in-window expense transactions. */
+export function tripSpend(budget: Budget, transactions: Transaction[]): TripSpend {
+  const row = normalizeBudget(budget)
+  const planned = plannedTotal(row.plannedItems)
+  const logged = spentInTimeline(row, transactions)
+  return { planned, logged, spent: planned + logged }
+}
+
 export const TRIP_TOAST_MS = 4000
 
 /** Timelines whose start/end window contains `date` (YYYY-MM-DD). */
@@ -46,7 +63,7 @@ export function describeTripMatch(timelines: { name: string }[]): string | null 
 export function budgetBars(budgets: Budget[], transactions: Transaction[]): BudgetBar[] {
   return budgets.map((raw) => {
     const b = normalizeBudget(raw)
-    const spent = spentInTimeline(b, transactions)
+    const { spent } = tripSpend(b, transactions)
     return {
       id: b.id,
       name: b.name,
