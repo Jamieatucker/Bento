@@ -3,7 +3,7 @@ import {
   budgetPeriodDays,
   horizonDays,
   loadCashPlanPref,
-  describeCashPlanStatus,
+  overcommitMessage,
   planCash,
   saveCashPlanPref,
   scaleAmount,
@@ -83,7 +83,7 @@ describe('cash plan', () => {
     })
   })
 
-  it('states leftover after the horizon, or nothing left when overcommitted', () => {
+  it('warns only when overcommitted, naming the shortfall and the horizon', () => {
     const ok = planCash({
       cashOnHand: 2000,
       horizonCount: 1,
@@ -92,9 +92,7 @@ describe('cash plan', () => {
       monthlySubscriptionBurn: 100,
       referenceDate: '2026-10-17',
     })!
-    expect(describeCashPlanStatus(ok, '1 month')).toBe(
-      '$2,000.00 covers this period. $1,500.00 left over after 1 month.',
-    )
+    expect(overcommitMessage(ok, '1 month')).toBeNull()
 
     const tight = planCash({
       cashOnHand: 200,
@@ -104,7 +102,7 @@ describe('cash plan', () => {
       monthlySubscriptionBurn: 0,
       referenceDate: '2026-10-17',
     })!
-    expect(describeCashPlanStatus(tight, '4 weeks')).toMatch(
+    expect(overcommitMessage(tight, '4 weeks')).toMatch(
       /^Overcommitted by \$[\d,.]+. Raise cash or lower trip timelines. Nothing left over after 4 weeks.$/,
     )
   })

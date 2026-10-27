@@ -53,6 +53,7 @@ export interface CashPlan {
   perDay: number
   perWeek: number
   perMonth: number
+  perYear: number
   overcommitted: boolean
 }
 
@@ -86,17 +87,49 @@ export function planCash(input: CashPlanInput): CashPlan | null {
     perDay: remaining / days,
     perWeek: (remaining / days) * DAYS_PER.weeks,
     perMonth: (remaining / days) * DAYS_PER.months,
+    perYear: (remaining / days) * DAYS_PER.years,
     overcommitted: remaining < 0,
   }
 }
 
-/** Status copy, including leftover (or the shortfall) after the chosen horizon. */
-export function describeCashPlanStatus(plan: CashPlan, horizonLabel: string): string {
-  const after = `after ${horizonLabel}`
-  if (plan.overcommitted) {
-    return `Overcommitted by ${formatMoney(Math.abs(plan.remaining))}. Raise cash or lower trip timelines. Nothing left over ${after}.`
+export type AllowanceUnit = 'day' | 'week' | 'month' | 'year'
+
+export interface AllowanceLine {
+  unit: AllowanceUnit
+  amount: number
+}
+
+const ALLOWANCE_UNIT: Record<HorizonUnit, AllowanceUnit> = {
+  weeks: 'week',
+  months: 'month',
+  years: 'year',
+}
+
+/**
+ * Allowance for the selected period unit first, then per day and the other
+ * everyday units (week / month). Per year only appears when years is selected.
+ */
+export function allowanceBreakdown(
+  plan: CashPlan,
+  horizonUnit: HorizonUnit,
+): { primary: AllowanceLine; secondary: AllowanceLine[] } {
+  const amounts: Record<AllowanceUnit, number> = {
+    day: plan.perDay,
+    week: plan.perWeek,
+    month: plan.perMonth,
+    year: plan.perYear,
   }
-  return `${formatMoney(plan.cashOnHand)} covers this period. ${formatMoney(plan.remaining)} left over ${after}.`
+  const primaryUnit = ALLOWANCE_UNIT[horizonUnit]
+  const secondary = (['day', 'week', 'month'] as const)
+    .filter((unit) => unit !== primaryUnit)
+    .map((unit) => ({ unit, amount: amounts[unit] }))
+  return { primary: { unit: primaryUnit, amount: amounts[primaryUnit] }, secondary }
+}
+
+/** Warning shown under the Spendable total when commitments exceed cash; `null` otherwise. */
+export function overcommitMessage(plan: CashPlan, horizonLabel: string): string | null {
+  if (!plan.overcommitted) return null
+  return `Overcommitted by ${formatMoney(Math.abs(plan.remaining))}. Raise cash or lower trip timelines. Nothing left over after ${horizonLabel}.`
 }
 
 const PREF_KEY = 'ft.cashPlan.v1'
