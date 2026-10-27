@@ -6,6 +6,9 @@ import { requestPersistentStorage } from '../src/lib/storagePersist'
 import {
   expiredTripIds,
   isTripExpired,
+  loadTripRetentionDays,
+  retentionCutoff,
+  saveTripRetentionDays,
   TRIP_RETENTION_DAYS,
   tripKeptUntil,
 } from '../src/lib/tripRetention'
@@ -42,6 +45,39 @@ describe('trip retention window', () => {
   it('never removes an undated row', () => {
     expect(tripKeptUntil(trip('', ''))).toBeNull()
     expect(isTripExpired(trip('', ''), '2030-01-01')).toBe(false)
+  })
+
+  it('cutoff is today minus the retention days, which is the endDate index bound', () => {
+    expect(retentionCutoff('2026-10-23', 2)).toBe('2026-10-21')
+    expect(retentionCutoff('2026-10-01', 2)).toBe('2026-09-29')
+    expect(retentionCutoff('2026-10-27', 0)).toBe('2026-10-27')
+  })
+
+  it('loads and saves the Settings value, and rejects junk', () => {
+    const store: Record<string, string> = {}
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (key: string) => store[key] ?? null,
+        setItem: (key: string, value: string) => {
+          store[key] = value
+        },
+        removeItem: (key: string) => {
+          delete store[key]
+        },
+      },
+    })
+    expect(loadTripRetentionDays()).toBe(TRIP_RETENTION_DAYS)
+    saveTripRetentionDays(10)
+    expect(loadTripRetentionDays()).toBe(10)
+    saveTripRetentionDays(0)
+    expect(loadTripRetentionDays()).toBe(0)
+    saveTripRetentionDays(-1)
+    expect(loadTripRetentionDays()).toBe(0)
+    saveTripRetentionDays(1.5)
+    expect(loadTripRetentionDays()).toBe(0)
+    store['ft.tripRetention.v1'] = 'nope'
+    expect(loadTripRetentionDays()).toBe(TRIP_RETENTION_DAYS)
   })
 
   it('lists only the expired ids', () => {
@@ -82,7 +118,7 @@ describe('budgetsRepo.purgeExpired', () => {
     await addTrip('In progress', '2026-10-25', '2026-11-02')
     await addTrip('Future', '2026-12-01', '2026-12-04')
 
-    expect(await budgetsRepo.purgeExpired('2026-10-27')).toBe(1)
+    expect(await budgetsRepo.purgeExpired('2026-10-27', 2)).toBe(1)
     const names = (await budgetsRepo.list()).map((b) => b.name)
     expect(names).toEqual(['Ended yesterday', 'Future', 'In progress'])
   })
@@ -93,6 +129,11 @@ describe('budgetsRepo.purgeExpired', () => {
     expect(await purgeExpiredTripsSafely('2026-10-27')).toBe(0)
     expect(await db.budgets.count()).toBe(1)
     expect(await purgeExpiredTripsSafely('2026-11-05')).toBe(1)
+
+    await addTrip('Recent', '2026-10-20', '2026-10-25')
+    expect(await budgetsRepo.purgeExpired('2026-10-27', 10)).toBe(0)
+    expect(await db.budgets.count()).toBe(1)
+    expect(await budgetsRepo.purgeExpired('2026-10-27', 0)).toBe(1)
     expect(await db.budgets.count()).toBe(0)
   })
 })

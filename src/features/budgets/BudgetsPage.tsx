@@ -23,7 +23,7 @@ import {
   plannedVsCash,
   resolveTripLimit,
 } from '../../lib/tripPlan'
-import { tripKeptUntil } from '../../lib/tripRetention'
+import { loadTripRetentionDays, tripKeptUntil } from '../../lib/tripRetention'
 
 function cloneItems(items: PlannedItem[]): PlannedItem[] {
   return items.map((item) => ({ ...item }))
@@ -277,9 +277,10 @@ export function BudgetsPage() {
                       {b.startDate} → {b.endDate}
                       {b.cashOnHand > 0 ? ` · cash ${formatMoney(b.cashOnHand)}` : ''}
                     </p>
-                    {tripKeptUntil(b) ? (
+                    {tripKeptUntil(b, loadTripRetentionDays()) ? (
                       <p className="font-body text-base text-mute">
-                        Kept until {tripKeptUntil(b)}, then removed automatically.
+                        Kept until {tripKeptUntil(b, loadTripRetentionDays())}, then removed
+                        automatically.
                       </p>
                     ) : null}
                     <div className="mt-3 flex flex-wrap gap-4">
