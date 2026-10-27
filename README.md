@@ -12,7 +12,16 @@ Everything runs on your machine; there is no server account and no API key. Your
 
 ### Easiest: double-click the app
 
-In Finder, open this project folder and double-click **Finance Tracker**. A Terminal window opens, the app starts, and your browser opens to [http://localhost:5173/](http://localhost:5173/).
+In Finder, open this project folder and double-click **Finance Tracker**. One Terminal window opens and starts the app, and your browser opens to [http://localhost:5173/](http://localhost:5173/).
+
+Your data lives in one browser *profile*, so the app always opens in the same one: Brave's **Browsing** profile (directory `Default`) by default. To use a different browser or profile, create `.finance-tracker.local` in this folder:
+
+```
+FINANCE_TRACKER_BROWSER=Brave Browser
+FINANCE_TRACKER_PROFILE=Default
+```
+
+The profile is the folder name shown at `brave://version` → Profile Path (for example `Profile 4`). Leave `FINANCE_TRACKER_PROFILE` empty for Safari or Firefox, or leave `FINANCE_TRACKER_BROWSER` empty to use your default browser. To move trips from another profile, open the app there, go to **Settings → Download backup .json**, then restore that file in the pinned profile.
 
 Leave that Terminal window open while you use the app. Press `Ctrl+C` in it (or close the window) when you want to stop. Double-clicking the app again while it is already running just brings the browser back.
 
@@ -23,11 +32,11 @@ Keep `Finance Tracker.app` inside this folder. It runs the `finance-tracker` com
 From Terminal, the same thing is:
 
 ```bash
-cd "/Users/jamietucker/Downloads/Websites by Cursor/FinanceTracker"
+cd "/Users/jamietucker/Downloads/Projects by Cursor/FinanceTracker"
 ./finance-tracker
 ```
 
-`./finance-tracker --check` prints the Node version it will use and exits without starting the app.
+`./finance-tracker --check` prints the Node version, the browser and profile it will open, and exits without starting the app.
 
 The steps below are the same thing typed by hand, plus how to test the installable offline build. Editing files while `./finance-tracker` is running still hot-reloads.
 
@@ -45,7 +54,7 @@ To stop repeating that, add the same `export` line to your `~/.bashrc` (or `~/.z
 ### 2. Install dependencies
 
 ```bash
-cd "/Users/jamietucker/Downloads/Websites by Cursor/FinanceTracker"
+cd "/Users/jamietucker/Downloads/Projects by Cursor/FinanceTracker"
 npm install
 ```
 
@@ -81,11 +90,11 @@ With that open, use DevTools → Network → **Offline** (or turn off Wi-Fi) and
 | `npm run dev` | Dev server with hot reload at `:5173` |
 | `npm run build` | Typecheck + production build into `dist/` |
 | `npm run preview` | Serve the built app at `:4173` (needed for offline/PWA testing) |
-| `npm test` | Unit + DB tests (Vitest, 65 tests) |
+| `npm test` | Unit + DB tests (Vitest, 107 tests) |
 | `npm run test:e2e` | Playwright offline-import smoke test against the built app |
 | `npm run lint` | oxlint |
 
-`npm run test:e2e` builds and previews the app itself, so don't run it while `npm run preview` is already using port 4173. On a fresh machine it also needs the browser once: `npx playwright install chromium`.
+`npm run test:e2e` builds and previews the app itself, so don't run it while `npm run preview` is already using port 4173 (or pick another port: `E2E_PORT=4180 npm run test:e2e`). On a fresh machine it also needs the browser once: `npx playwright install chromium`.
 
 ### If something goes wrong
 
@@ -96,6 +105,8 @@ With that open, use DevTools → Network → **Offline** (or turn off Wi-Fi) and
 | `Port 5173 is in use` | An old dev server is still running: `pkill -f vite`, or `npm run dev -- --port 5174` |
 | Blank page after an update | Stale service worker: DevTools → Application → Service Workers → **Unregister**, then hard-reload |
 | Want to start from empty data | DevTools → Application → IndexedDB → delete `FinanceTrackerDB`, then reload (export a backup first) |
+| Trips or other data look missing | You are probably in a different browser profile. Run `./finance-tracker --check` to see which profile it opens, then move data with Settings → backup .json. Finished trips are also removed two days after their end date |
+| Two Terminal windows open | Make sure `Finance Tracker.app/Contents/Resources/open-terminal.applescript` is present (the launcher uses it) |
 | Import says "no rows mapped" | Open Settings, then the mapping dropdowns, and point the required roles (marked `*`) at the right columns |
 
 ## Layout

@@ -25,7 +25,8 @@ flowchart TB
 | Layer | Responsibility | Location |
 |-------|----------------|----------|
 | Shell | Layout, nav, offline badge, theme tokens | `src/components/`, `src/App.tsx` |
-| Features | Command (dashboard), Subscriptions, Trip Budgets, Transactions, Settings (import + JSON snapshot) | `src/features/*` |
+| Features | Command (dashboard + Your Money cash planner), Subscriptions, Trip Budgets, Transactions, Settings (import + JSON snapshot) | `src/features/*` |
+| Launchers | `Finance Tracker.app` → `open-terminal.applescript` (one Terminal window) → `./finance-tracker` (Node 18+, Vite, opens the pinned browser profile) | project root |
 | Charts | D3 layout (`pie` / `arc` / scales) + React SVG; categorical `CHART_PALETTE` | `src/components/charts/` |
 | Data | Schema, FK enforcement, repositories | `src/db/` |
 | Lib | Parsers, money/date helpers, burn/spend series | `src/lib/` |
@@ -74,18 +75,37 @@ erDiagram
 
 **FK policy (app-enforced):** deleting a category nulls or blocks dependents per repository rules; deleting a subscription clears `transaction.subscriptionId`; subscriptions require a valid `categoryId` when set. Trip budgets are date-range timelines (start/end), not category envelopes.
 
+**Trip lifecycle:** a trip is removed only by the user or by `budgetsRepo.purgeExpired` once today is past `endDate + TRIP_RETENTION_DAYS` (2). Trip spend = Planned Expenses (`plannedItems`) + expense transactions inside the window (`tripSpend`).
+
+**Storage scope:** IndexedDB is per browser profile and origin. The launcher pins one profile so every launch sees the same data, and bootstrap calls `navigator.storage.persist()` so the browser does not evict it as best-effort storage.
+
 ## Code flow
 
+0. `Finance Tracker.app` → `open-terminal.applescript` runs `./finance-tracker` in one Terminal window (reuses Terminal's own startup window on a cold launch) → Vite on `:5173` → `open -na "<browser>" --args --profile-directory=<profile> URL`.
 1. `main.tsx` → register PWA → mount `<App />`.
-2. `App` loads feature routes (hash or simple tab router — no server).
+2. `App` runs `bootstrapDb` (persist request → seed categories → purge finished trips), re-purges when the tab becomes visible, and loads feature routes (hash tab router — no server).
 3. Feature hooks call Dexie repositories; React state mirrors live queries (`useLiveQuery`).
 4. Import: file → detect type → parse headers/numbers → build a column plan (normalized header match → substring → cell-content inference) → user may override any role via dropdowns → preview the plan and mapped row count → resolve category names to IDs (`categoriesRepo.ensureMany`) → commit the *already-mapped* drafts in `BULK_CHUNK_SIZE` chunks with progress. Rows missing a date get today's date and are edited later in the feature tab via `InlineDateField` + repository `update()`.
 
 ## Current workflow (implementation status)
 
-**Shipped:** Vite + React + TS + Tailwind + Dexie + PWA; feature modules + Settings (import + JSON snapshot); WCAG 2 AA cyan/black/grey shell; D3 pie/bar/progress charts; Trip Budgets planner + Budget Timeline; cash planner; trip-match toast on Transactions; wrapping tab labels; shared CRUD hooks; lazy `xlsx` chunk; idempotent category seed; unit tests; docs/diagrams.
+**Shipped:** Vite + React + TS + Tailwind + Dexie + PWA; feature modules + Settings (import + JSON snapshot); WCAG 2 AA cyan/black/grey shell; D3 pie/bar/progress charts; Trip Budgets planner (Planned Expenses) + Budget Timeline; Your Money cash planner on Command; trip retention (end + 2 days) + persistent storage; single-window Mac app + profile-pinned launcher; trip-match toast on Transactions; wrapping tab labels; shared CRUD hooks; lazy `xlsx` chunk; idempotent category seed; unit + E2E tests; docs/diagrams (`diagrams/trip-money-fixes.md`).
 
-**Runtime path:** `bootstrapDb` (once) → idempotent seed categories → hash feature → shared hooks + `useLiveQuery` → repository writes → IndexedDB. Spreadsheet `.xlsx` triggers dynamic `import('xlsx')`; ingest target selects transactions, subscriptions, or budgets.
+**Runtime path:** `bootstrapDb` (once) → `requestPersistentStorage` → idempotent seed categories → `purgeExpiredTripsSafely` → hash feature → shared hooks + `useLiveQuery` → repository writes → IndexedDB. Spreadsheet `.xlsx` triggers dynamic `import('xlsx')`; ingest target selects transactions, subscriptions, or budgets.
+
+```mermaid
+flowchart LR
+  App[Finance Tracker.app] --> OSA[open-terminal.applescript]
+  OSA --> CLI[./finance-tracker]
+  CLI --> Vite[Vite :5173]
+  CLI --> Browser[Pinned browser profile]
+  Browser --> Boot[bootstrapDb]
+  Boot --> Persist[storage.persist]
+  Boot --> Seed[seed categories]
+  Boot --> Purge[purge trips past end + 2d]
+  Boot --> Cmd[Command: Your Money + charts]
+  Cmd --> Spend[tripSpend / planCash]
+```
 
 ## Extension points
 

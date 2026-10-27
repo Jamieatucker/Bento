@@ -52,6 +52,28 @@ Major failure points and resolutions for this project. Append new entries; do no
 - **Resolution**: Format with `getFullYear` / `getMonth` / `getDate`. Keep e2e `todayIso()` on the same local calendar.
 - **State**: Resolved (`src/lib/id.ts`); covered by `tests/id.test.ts`.
 
+## F13. Mac app opens two Terminal windows (one blank)
+
+- **Context**: `Finance Tracker.app` launcher ran `tell application "Terminal" to activate` then `do script`.
+- **Symptom**: When Terminal was not already running, two windows appeared: Terminal's default startup window (blank) and the `do script` window running the server.
+- **Resolution**: `Contents/Resources/open-terminal.applescript` checks `application "Terminal" is running` first. Cold → `activate`, wait for the startup window, `do script … in window 1`. Warm → `do script` (one new window).
+- **State**: Resolved; `tests/launcherTerminal.test.ts` (+ `osacompile`); cold and warm paths verified live on 2026-10-27.
+
+## F14. Trips "cleared after a few days"
+
+- **Context**: No code deleted trips. Brave had two profiles ("Browsing" = `Default`, "Content" = `Profile 4`), each with its own `localhost:5173` IndexedDB. The launcher's `open URL` used whichever profile window was in front.
+- **Symptom**: Trips saved in one profile looked deleted when the app later opened in the other.
+- **Resolution**: `./finance-tracker` pins the browser profile (`open -na "Brave Browser" --args --profile-directory=Default`), overridable in `.finance-tracker.local`. Bootstrap requests `navigator.storage.persist()`. Explicit retention (`purgeExpired`, end + 2 days) replaces any accidental loss with a documented rule.
+- **State**: Resolved; `tests/launcherProfile.test.ts`, `tests/tripRetention.test.ts`. Existing "Content" trips must be moved with a JSON snapshot.
+- **Lesson**: For "data disappeared" in a local-first app, inspect browser profiles/origins and eviction before touching code.
+
+## F15. Trip progress bar stays at $0 after editing planned amounts
+
+- **Context**: Timeline bar used only in-window transactions (`spentInTimeline`); Planned Expenses were display-only.
+- **Symptom**: Logging a trip after the fact (entering amounts and saving) showed $0 spent.
+- **Resolution**: `tripSpend` = Planned Expenses + in-window expenses, used by Trip Budgets and Command. Blank limit falls back to trip cash so the bar is not 100% on save.
+- **State**: Resolved; `tests/tripExpenses.test.ts`, `e2e/trip-budgets.spec.ts`.
+
 ## F11. Edit stays off-screen when the form is above the list
 
 - **Context**: Subscriptions list is below the Edit details form. Clicking Edit loaded the row but left the viewport on the list.

@@ -77,6 +77,20 @@
 - [x] Mac app / favicon recolored cyan / black / grey
 - [x] `./finance-tracker` and `Finance Tracker.app` serve the updated web app
 
+## Milestone 12 — Launcher, trip persistence, Planned Expenses, Your Money (2026-10-27)
+
+- [x] R1: Mac app opens one Terminal window (`open-terminal.applescript`, cold + warm verified)
+- [x] R2: root-cause "trips cleared" (per-profile IndexedDB); pin Brave `Default` profile in `./finance-tracker`
+- [x] R2: `navigator.storage.persist()` at bootstrap
+- [x] R2: auto-remove trips after end + 2 days (`tripRetention`, `budgetsRepo.purgeExpired`), "Kept until" label
+- [x] R3: Planned Expenses + in-window expenses fill the timeline and Command bars (`tripSpend`); blank limit → cash → planned
+- [x] R4: rename "Planned trip spend" → "Planned Expenses"
+- [x] R5: move Your Money to Command
+- [x] R6: Allowance Breakdown (selected unit first) + combined Spendable box with overcommitted warning
+- [x] Unit tests (107) + Playwright (5); overview doc + Mermaid diagram; Memory Files
+- [x] `./finance-tracker` and `Finance Tracker.app` serve the updated app
+- [x] git init; sibling branch commits merged into `main`
+
 ## Milestone 11 — Settings tab + trip toast (2026-10-17)
 
 - [x] Rename Import tab to Settings; keep `#import` and accept `#settings`
@@ -107,7 +121,9 @@
 - Dexie FK enforcement; shared form/live hooks; lazy XLSX parsing.
 - Import maps messy real-world sheets (`Amount (USD)`, `Monthly Limit`, `Item`/`Cost`, `Col1/Col2/Col3`) into any target, with user-correctable column mapping and category creation.
 - Command visualizes subscriptions (pie), budgets (bars), and transactions (table). Subscriptions Edit jumps to the form.
-- `npm test`, `npm run test:e2e`, and `npm run build` succeed on Node 24 (`~/.local/n`).
+- Command holds Your Money (Allowance Breakdown + Spendable). Trip bars count Planned Expenses + in-window transactions. Trips persist until deleted or end + 2 days.
+- `Finance Tracker.app` opens one Terminal window; `./finance-tracker` opens the pinned browser profile.
+- `npm test` (107), `npm run test:e2e` (5), and `npm run build` succeed on Node 24 (`~/.local/n`).
 
 ## What’s left (extensions)
 
@@ -116,8 +132,15 @@
 - [ ] Persist a per-target column mapping so repeat imports of the same export skip the dropdowns
 - [ ] Category *kind* inference on import (income vs expense) instead of always `expense`
 - [ ] E2E coverage for subscriptions/budgets targets and XLSX (currently transactions + CSV)
+- [ ] Optional "mark as logged" per Planned Expense so a planned amount and a matching transaction are not counted twice
+- [ ] Optional undo / soft-delete for auto-removed trips (e.g. keep a JSON copy in Settings for 30 days)
+- [ ] Optional retention-days setting in Settings instead of a code constant
+- [ ] Launcher: detect the profile that already holds `localhost:5173` data instead of a fixed default
 
 ## Known issues
 
 - Host system Node may still be v16; use `export PATH="$HOME/.local/n/bin:$PATH"`.
 - Community `xlsx` package has a known high-severity advisory — UI + docs warn; imports are user-initiated and local-only.
+- Trips saved before 2026-10-27 in Brave's "Content" profile (`Profile 4`) are not visible in the pinned "Browsing" profile until moved with a JSON snapshot.
+- A planned amount that is also logged as a transaction counts twice in the trip bar (by design for now; breakdown line shows both).
+- A stale `vite preview` from the old "Websites by Cursor" path holds `127.0.0.1:4173`; use `E2E_PORT` or stop it.

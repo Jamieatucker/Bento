@@ -22,8 +22,9 @@
 ## Dev setup
 
 ```bash
-./finance-tracker          # finds Node 18+, starts Vite, opens the browser
-# or double-click "Finance Tracker.app" in this folder (same command)
+./finance-tracker          # finds Node 18+, starts Vite, opens the pinned browser profile
+./finance-tracker --check  # prints Node, URL, and the exact browser open command
+# or double-click "Finance Tracker.app" in this folder (one Terminal window, same command)
 
 export PATH="$HOME/.local/n/bin:$PATH"   # only needed for the npm scripts below
 npm install
@@ -48,7 +49,7 @@ Node on this machine: system may still be v16; use `~/.local/n/bin/node` (LTS) f
 9. **Chunked writes** — imports commit `BULK_CHUNK_SIZE` (500) rows per transaction. A single huge `bulkAdd` can hit the storage quota and lose everything; chunks keep earlier rows, drive a progress readout, and turn quota failures into "wrote N rows" messages.
 10. **Import creates categories** — a Category column resolves by case-insensitive name and is created when unknown (`categoriesRepo.ensureMany`), so imported rows keep their grouping instead of collapsing into Uncategorized. First spelling seen wins the display name.
 11. **WCAG 2 AA UI** — 18px root type, 4.5:1 contrast on black (`THEME` in `src/lib/contrast.ts`), 44px targets, visible `:focus-visible`, skip link. Chrome is cyan / black / grey (danger red is reserved for errors). Pie slices use a separate categorical palette (`CHART_PALETTE`) so neighboring entries stay distinct; each fill is ≥3:1 on the panel (WCAG 1.4.11) and the legend names the slice (1.4.1).
-12. **Cash planner** — Trip Budgets stores current cash + horizon (weeks / months / years) in `localStorage` and subtracts overlapping trip timelines + subscription burn via `planCash`. The summary is Spendable (full-width top), Weekly allowance + Already planned (pair), then Status (full-width bottom). Status names the leftover after that horizon (`describeCashPlanStatus`), or that nothing is left when overcommitted.
+12. **Your Money (cash planner)** — lives on the Command tab (`src/features/dashboard/CashPlanPanel.tsx`). Stores current cash + horizon (weeks / months / years) in `localStorage` and subtracts overlapping trip timelines + subscription burn via `planCash`. Under the three inputs: Allowance Breakdown + Already planned (pair), then one full-width Spendable box. `allowanceBreakdown` leads with the selected unit, then per day and the other everyday units (per year only when years is selected). `overcommitMessage` adds the warning under the Spendable total only when overcommitted.
 13. **Import upserts** — a re-import of the same subscription/budget name or the same transaction date+description updates the existing row (`importMatch` keys) instead of creating a duplicate.
 14. **D3 charts without fighting React** — `pie` / `arc` / `scaleBand` / `scaleLinear` compute geometry; JSX renders `<path>` / `<rect>`. Subscription slices use monthly equivalent so weekly and annual charges share one pie. Command shows that pie, trip-budget bars (spent vs limit), and a read-only transactions table. Trip Budgets adds a planned-spend pie and a D3 `ProgressBar` for plan-vs-cash and spent-vs-limit.
 15. **Edit-scroll** — Subscriptions `Edit` sets the form and `scrollIntoView`s `#subscription-edit-details` so the viewport follows the form, not the list row.
@@ -56,6 +57,10 @@ Node on this machine: system may still be v16; use `~/.local/n/bin/node` (LTS) f
 17. **Settings tab** — the last nav item is labeled Settings (`#import` and `#settings` both open it). Spreadsheet import and JSON snapshot download/restore live there so a trip copy of the ledger is one tap.
 18. **Trip-match toast** — committing or re-dating a transaction whose date falls in a timeline shows a fixed `Toast` for `TRIP_TOAST_MS` (4000). Matching is `timelinesForDate` / `describeTripMatch`. The popup is `position: fixed` and does not change tab or page padding.
 19. **Responsive labels** — primary tabs `flex-wrap` with `break-words` so Command / Subscriptions / Trip Budgets / Transactions / Settings stay visible on a 375px phone. Timeline names on Trip Budgets use `min-w-0 break-words`.
+20. **Single Terminal window** — `Finance Tracker.app/Contents/Resources/open-terminal.applescript` checks `application "Terminal" is running` before any `tell`. Cold launch: `activate` (Terminal opens its own window) → `do script … in window 1`. Warm: plain `do script` (one new window). The old inline `activate` + `do script` left a blank second window.
+21. **Browser profile pin** — `./finance-tracker` opens `open -na "$FINANCE_TRACKER_BROWSER" --args --profile-directory="$FINANCE_TRACKER_PROFILE" URL` (default Brave / `Default`). Values come from env, then `.finance-tracker.local` (`KEY=value`, gitignored), then defaults. Missing browser → `open URL`. Root cause of "trips cleared": the trips were saved in another Brave profile, whose IndexedDB the launcher was not opening.
+22. **Trip retention + durable storage** — `TRIP_RETENTION_DAYS = 2`; `isTripExpired` is `today > endDate + 2` (local calendar dates). `budgetsRepo.purgeExpired` runs in one rw transaction at bootstrap and on `visibilitychange`; failures are logged and never block boot. `requestPersistentStorage` asks for `navigator.storage.persist()` and never throws.
+23. **Trip spend** — `tripSpend(budget, txs)` = `plannedTotal(plannedItems)` + `spentInTimeline`. Shared by the timeline `ProgressBar` and Command `budgetBars`. Blank Trip limit → `resolveTripLimit` (typed → trip cash → planned total) so a trip does not read 100% on save. Trade-off: if a user both plans an amount and logs the same purchase as a transaction, it counts twice; the breakdown line under the bar shows both parts.
 
 ## Design patterns
 
@@ -81,6 +86,8 @@ Node on this machine: system may still be v16; use `~/.local/n/bin/node` (LTS) f
 
 ## Testing strategy
 
-- Pure logic (parse, FK helpers, trip/timeline math, backup JSON, seed IDs) → Vitest (`tripPlan`, `budgetSpend`, `cashPlan`, `id`).
+- Pure logic (parse, FK helpers, trip/timeline math, backup JSON, seed IDs) → Vitest (`tripPlan`, `budgetSpend`, `cashPlan`, `id`, `tripRetention`, `tripExpenses`, `yourMoney`).
+- Launchers → `launcher`, `launcherTerminal` (AppleScript structure + `osacompile`), `launcherProfile` (`--check` open command, env + `.finance-tracker.local`).
+- Playwright: `trip-budgets` (edit trip keeps Planned Expenses in the bar), `your-money` (Command placement, breakdown order, overcommitted copy). Run with `E2E_PORT=<free port>` if `:4173` is taken.
 - File routing tests cover `.csv` / `.tsv` / `.xlsx` via `parseSpreadsheetFile`.
 - Playwright (`e2e/`): Settings import + offline shell, Trip Budgets planner → in-range transaction fills the bar and shows the toast, phone-width tab labels.

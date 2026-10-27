@@ -5,9 +5,8 @@ Offline PWA for **subscriptions**, **trip budgets** (date-range timelines + vaca
 ## What it does
 
 - Track recurring subscriptions (cadence, next due, category FK). A D3 pie of monthly-equivalent prices sits above **Edit details**; Edit scrolls the viewport to that form. Default categories include Housing, Transport, Food, Insurance, and Other.
-- Command tab: subscription pie (distinct WCAG-safe hues), trip-budget spent-vs-limit bars, and a formatted transactions table.
-- **Trip Budgets:** plan cash vs rideshare/food/events (D3 pie + plan-vs-cash bar), then save a **Budget Timeline** with Start Date and End Date (no category/period). Expense transactions inside that window fill the spent-vs-limit bar.
-- Enter current cash and a weeks / months / years horizon to see remaining spend after overlapping trip timelines and subscriptions.
+- Command tab: **Your Money** (current cash + weeks / months / years → Allowance Breakdown and one Spendable box, with an overcommitted warning when needed), subscription pie (distinct WCAG-safe hues), trip-budget spent-vs-limit bars, and a formatted transactions table.
+- **Trip Budgets:** plan cash vs **Planned Expenses** (D3 pie + plan-vs-cash bar), then save a **Budget Timeline** with Start Date and End Date. Planned Expenses plus expense transactions inside that window fill the spent-vs-limit bar. Trips stay until deleted or two days after they end.
 - Maintain a transaction ledger with optional category and subscription foreign keys.
 - **Settings** tab: import `.csv` / `.tsv` / `.xlsx` into transactions, subscriptions, or trip budgets, and download or restore a JSON snapshot (useful before a trip). A matching name or date+description **updates** the existing row.
 - Logging a transaction whose date is inside a trip timeline shows a 4-second popup naming that trip. Tab and timeline names wrap so they stay readable on a phone.
@@ -21,11 +20,11 @@ Offline PWA for **subscriptions**, **trip budgets** (date-range timelines + vaca
 | Piece | Where |
 |-------|--------|
 | Schema + idempotent seed + repos | `src/db/` |
-| Parsers, FK, backup, trip/timeline math | `src/lib/` (`tripPlan`, `budgetSpend`, `cashPlan`) |
+| Parsers, FK, backup, trip/timeline math | `src/lib/` (`tripPlan`, `budgetSpend`, `cashPlan`, `tripRetention`, `storagePersist`) |
 | Column plan, overrides, row mappers | `planColumns` / `mapSheetForTarget` in `spreadsheetParse.ts` |
 | Category resolution + chunked writes | `categoriesRepo.ensureMany`, `bulkAddChunked` |
 | Inline date editing | `InlineDateField` + repo `update()` |
-| Cash planner | `src/lib/cashPlan.ts` + `CashPlanPanel` |
+| Your Money cash planner | `src/lib/cashPlan.ts` + `src/features/dashboard/CashPlanPanel.tsx` |
 | D3 pie / bar / progress | `src/components/charts/`, `subscriptionBurn`, `budgetSpend`, `tripPlan` |
 | Shared form/live hooks | `src/hooks/useCrudForm.ts`, `useFinanceLive.ts` |
 | Feature UIs | `src/features/*` |
@@ -57,4 +56,4 @@ flowchart LR
   Backup[JSON backup] --> Repo
 ```
 
-See `diagrams/system-overview.md` and Memory Files in `docs/` + `tasks/`.
+See `diagrams/system-overview.md` and Memory Files in `docs/` + `tasks/`. The 2026-10-27 launcher / trip / Your Money fixes are in `docs/trip-money-fixes-overview.md` and `diagrams/trip-money-fixes.md`.

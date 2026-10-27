@@ -1,5 +1,20 @@
 # Changelog — FinanceTracker
 
+## 2026-10-27
+
+### Launcher, trip persistence, Planned Expenses, Your Money on Command
+
+- **One Terminal window.** `Finance Tracker.app` now runs `Contents/Resources/open-terminal.applescript`. When Terminal was not running, a cold launch opened Terminal's own default window *and* a second `do script` window (the blank one). The script now reuses that startup window, and opens one new window when Terminal is already running. Verified live: cold launch → 1 window running the server.
+- **Trips no longer vanish.** Root cause: Brave keeps a separate IndexedDB per profile; trips were saved in the "Content" profile but the launcher opened whichever profile was in front ("Browsing"). `./finance-tracker` now always opens Brave's `Default` ("Browsing") profile (`open -na … --profile-directory=Default`), configurable in `.finance-tracker.local` or env. Bootstrap also requests `navigator.storage.persist()` so the data is not evicted as best-effort storage.
+- **Trip retention.** Trips stay until the user deletes them or two days after the end date (`TRIP_RETENTION_DAYS`; a trip ending Oct 20 is removed on Oct 23). Runs at startup and when the tab becomes visible. Each timeline shows "Kept until …".
+- **Planned Expenses fill the trip bar.** The timeline and Command bars use `tripSpend` = Planned Expenses + in-window expense transactions, so editing a trip's amounts no longer leaves the bar at $0. A breakdown line shows both parts. A blank Trip limit now falls back to the trip's cash, then the planned total (`resolveTripLimit`).
+- **Rename:** "Planned trip spend" → **Planned Expenses** (pie titles and the add button too).
+- **Your Money moved to Command**, right under the summary tiles; removed from Trip Budgets.
+- **Your Money summary:** "Weekly allowance" → **Allowance Breakdown**, leading with the selected unit (each week / month / year), then per day and the other units. "Spendable over X" and "Status" are one box; the overcommitted warning appears under the total only when overcommitted (`overcommitMessage`).
+- Tests: 107 unit (new `launcherTerminal`, `launcherProfile`, `tripRetention`, `tripExpenses`, `yourMoney`) + 5 Playwright (new `your-money`, extended `trip-budgets`).
+- Docs: `docs/trip-money-fixes-overview.md`, `diagrams/trip-money-fixes.md`; Memory Files, README.
+- Repo initialized with git: baseline commit, four sibling feature branches (`fix/launcher-single-terminal`, `fix/trip-persistence`, `feat/trip-planned-expenses`, `feat/your-money-command`) merged into `main`.
+
 ## 2026-10-17
 
 ### Settings tab, trip-match toast, wrapping labels

@@ -31,18 +31,40 @@ Living journal for this **offline finance tracker** PWA. Do not mix patterns fro
 ## Tooling
 
 - System Node may be v16; use `export PATH="$HOME/.local/n/bin:$PATH"` (Node 24 LTS) for `npm` / Vite 6 / Vitest.
-- Prefer parallel logical commits when the user asks to commit (data vs UI vs docs).
+- Prefer parallel logical commits when the user asks to commit (data vs UI vs docs). In practice: branch each fix off the same base, commit, then merge into `main`; keep tests in separate files per branch (e.g. `launcherTerminal` vs `launcherProfile`) so siblings don't conflict. Expect import-block conflicts in shared pages like `BudgetsPage.tsx`.
+- Port `127.0.0.1:4173` may be held by a stale preview from the old "Websites by Cursor" path; run E2E with `E2E_PORT=4180`.
+- Validate Mermaid without a CLI: load `mermaid@11` in the IDE browser and call `mermaid.parse`.
+
+## Debugging "my data disappeared"
+
+- Check browser profiles before code: IndexedDB is per profile *and* origin. `~/Library/Application Support/BraveSoftware/Brave-Browser/<Profile>/IndexedDB/http_localhost_5173.indexeddb.leveldb` shows which profile holds data; `Local State` → `profile.info_cache` maps directory → display name.
+- `open URL` lands in whichever Chromium profile is in front. Pin with `open -na "<App>" --args --profile-directory=<dir> URL`.
+- Also check disk pressure (`df -h`) and `navigator.storage.persisted()` for eviction.
+
+## AppleScript + Terminal
+
+- `tell application "Terminal" to activate` on a cold launch opens Terminal's default window; a following `do script` opens a second. Check `application "Terminal" is running` *before* any `tell`, and on a cold launch `do script … in window 1`.
+- Keep AppleScript in a bundled `.applescript` file so it can be `osacompile`-checked in tests.
+
+## Accessible names
+
+- A `Field` hint becomes part of the input's accessible name. Do not mention another field's label in a hint ("Leave blank to use Money I have") — screen readers and `getByLabel` can no longer tell the inputs apart.
 
 ## User preferences
 
 - Follow `.cursor/rules/memory.mdc`, `plan.mdc`, `implement.mdc`.
 - Update `tasks/changelog.md` whenever work ships.
 - Offline and zero-server are non-negotiable for v1.
+- Default browser is Brave; the app should open in the **Browsing** (`Default`) profile.
+- Every request lists acceptance details: ask concise multiple-choice questions for genuinely ambiguous rules (retention day boundary, what counts as spend), then implement without further check-ins.
+- Always update both launchers' behavior and verify with the real `.app` when launcher code changes.
 
 ## Critical paths
 
 - Import: file → `src/lib/spreadsheetParse` → preview → Dexie bulk add
-- Trip timeline health: expense transactions whose date is in `[startDate, endDate]` vs `budget.limitAmount` (`spentInTimeline`). Planned pie is `plannedSlices`, independent of actuals.
+- Trip timeline health: `tripSpend` = Planned Expenses + expense transactions whose date is in `[startDate, endDate]`, vs `budget.limitAmount`. Use `tripSpend` everywhere (Trip Budgets + Command bars) so tabs agree. Planned pie is `plannedSlices`.
+- Trip lifecycle: only the user or `purgeExpired` (today > end + 2) deletes a trip. Never filter trips out of views by date.
+- Your Money lives in `src/features/dashboard/CashPlanPanel.tsx` (Command), not Trip Budgets.
 - Calendar dates must be local `YYYY-MM-DD` (`getFullYear/getMonth/getDate`). `toISOString().slice(0, 10)` is UTC and shifts evening US dates to the next day.
 - Status popups for trip matches use `position: fixed` + viewport padding so they work on every device without changing tab or page margin. Auto-dismiss is `TRIP_TOAST_MS` (4000).
 - Long tab labels must wrap inside the button (`flex-wrap` + `break-words`). `overflow-x-auto` on the nav hides names off-screen on phones.

@@ -2,7 +2,27 @@
 
 ## Current focus
 
-Settings tab, trip-match toast, and wrapping tab/timeline labels are shipped. Next: commit when requested.
+2026-10-27 batch shipped and merged to `main`: single-window Mac app, profile-pinned launcher, trip retention (end + 2 days) + persistent storage, Planned Expenses in the trip bar, Your Money on Command with Allowance Breakdown + combined Spendable box.
+
+## Recent changes (2026-10-27) — launcher, trips, Your Money
+
+- Mac app → `open-terminal.applescript`: cold launch reuses Terminal's startup window, warm launch opens one window. Live-verified both paths.
+- "Trips cleared" root cause: per-profile IndexedDB in Brave (trips in "Content"/`Profile 4`, launcher landing in "Browsing"/`Default`). User chose to pin **Browsing** (`Default`) and move trips with a JSON snapshot.
+- Retention: user chose "keep through end + 2, remove on end + 3". `TRIP_RETENTION_DAYS = 2`.
+- Trip bar: user chose **Planned Expenses + in-window transactions**; blank limit → **Money I have**, then planned total.
+- Your Money moved to `src/features/dashboard/CashPlanPanel.tsx`; `describeCashPlanStatus` replaced by `overcommitMessage`; `allowanceBreakdown` + `perYear` added.
+- Git initialized: baseline `26f5e4d` + four sibling branches merged.
+
+## Active decisions (2026-10-27)
+
+| Decision | Choice |
+|----------|--------|
+| Browser profile | Brave `Default` ("Browsing"); override via `.finance-tracker.local` / env |
+| Trip retention | Remove when `today > endDate + 2` (local dates); never in-progress/future |
+| Trip spend | `plannedTotal(plannedItems) + spentInTimeline` |
+| Blank trip limit | typed → trip cash → planned total |
+| Allowance order | selected unit, then day + other everyday units (year only when selected) |
+| Commits | Sibling branches off one base, merged into `main` |
 
 ## Active decisions (locked)
 
@@ -60,10 +80,12 @@ Settings tab, trip-match toast, and wrapping tab/timeline labels are shipped. Ne
 
 ## Next steps
 
-1. Commit when the user requests.
-2. Optional: persist a saved column mapping per target for repeat imports.
-3. Optional: extend E2E to subscriptions/budgets targets and an XLSX fixture.
+1. User: move trips from Brave "Content" to "Browsing" (Settings → Download backup .json in Content, restore in Browsing via `./finance-tracker`).
+2. Optional: per-item "already logged" flag to avoid double counting planned + transaction.
+3. Optional: retention-days setting and soft-delete/undo for auto-removed trips.
+4. Optional: persist a saved column mapping per target for repeat imports.
+5. Optional: extend E2E to subscriptions/budgets targets and an XLSX fixture.
 
 ## Open questions
 
-None blocking. Auto-created categories are always `kind: 'expense'`. Transactions store a date only (no time-of-day) — inline editing is date-granular.
+None blocking. Restoring an old JSON backup with past trips will auto-remove those trips on next load (they are past retention). Auto-created categories are always `kind: 'expense'`. Transactions store a date only (no time-of-day) — inline editing is date-granular.

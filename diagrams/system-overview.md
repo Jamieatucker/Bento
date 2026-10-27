@@ -15,7 +15,7 @@ flowchart TB
     Bud[Trip Budgets]
     Txn[Transactions]
     Imp[Settings: import + JSON snapshot]
-    Dash[Command pie / bars / table]
+    Dash[Command: Your Money + pie / bars / table]
   end
 
   subgraph Hooks["Shared Hooks"]
@@ -60,7 +60,10 @@ flowchart LR
   Cat -->|categoryId| Txn[transactions]
   Sub -->|subscriptionId| Txn
   Txn -->|date in start..end| Bud[trip timelines]
+  Bud -->|removed after endDate + 2 days| Purge[purgeExpired]
 ```
+
+Launcher, trip retention, Planned Expenses, and Your Money flows: `diagrams/trip-money-fixes.md`.
 
 ```mermaid
 flowchart LR
