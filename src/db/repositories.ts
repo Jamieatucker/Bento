@@ -4,7 +4,7 @@ import type { Budget, Category, Subscription, Transaction } from './types'
 import { normalizeBudget, normalizePlannedItems } from '../lib/budgetNormalize'
 import { createId, nowIso, todayIsoDate } from '../lib/id'
 import { requestPersistentStorage } from '../lib/storagePersist'
-import { expiredTripIds } from '../lib/tripRetention'
+import { expiredTripIds, loadTripRetentionDays, retentionCutoff } from '../lib/tripRetention'
 import {
   budgetMatchKey,
   emptyWriteResult,
@@ -350,11 +350,20 @@ export const budgetsRepo = {
     await db.budgets.delete(id)
   },
 
-  /** Delete trips whose end date is more than `TRIP_RETENTION_DAYS` before `today`. Returns how many were removed. */
-  async purgeExpired(today: string = todayIsoDate()): Promise<number> {
+  /**
+   * Delete trips past the retention window. Uses the `endDate` index
+   * (`below` the cutoff) instead of reading every trip. Blank end dates
+   * fall through and are checked against the start date. Returns how many
+   * were removed.
+   */
+  async purgeExpired(
+    today: string = todayIsoDate(),
+    retentionDays: number = loadTripRetentionDays(),
+  ): Promise<number> {
+    const cutoff = retentionCutoff(today, retentionDays)
     return db.transaction('rw', db.budgets, async () => {
-      const rows = (await db.budgets.toArray()).map(normalizeBudget)
-      const ids = expiredTripIds(rows, today)
+      const candidates = await db.budgets.where('endDate').below(cutoff).toArray()
+      const ids = expiredTripIds(candidates.map(normalizeBudget), today, retentionDays)
       if (ids.length > 0) await db.budgets.bulkDelete(ids)
       return ids.length
     })
