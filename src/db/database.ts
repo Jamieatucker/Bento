@@ -1,11 +1,12 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Budget, Category, Subscription, Transaction } from './types'
+import type { Budget, Category, RemovedTrip, Subscription, Transaction } from './types'
 
 export class FinanceDB extends Dexie {
   categories!: EntityTable<Category, 'id'>
   subscriptions!: EntityTable<Subscription, 'id'>
   budgets!: EntityTable<Budget, 'id'>
   transactions!: EntityTable<Transaction, 'id'>
+  removedTrips!: EntityTable<RemovedTrip, 'id'>
 
   constructor() {
     super('FinanceTrackerDB')
@@ -34,6 +35,13 @@ export class FinanceDB extends Dexie {
           })
         }
       })
+    this.version(3).stores({
+      categories: 'id, name, kind',
+      subscriptions: 'id, name, categoryId, nextDueDate, active, cadence',
+      budgets: 'id, name, startDate, endDate',
+      transactions: 'id, date, type, categoryId, subscriptionId, description',
+      removedTrips: 'id, removedAt, name',
+    })
   }
 }
 

@@ -16,6 +16,10 @@ export function useBudgets() {
   return rows.map(normalizeBudget)
 }
 
+export function useRemovedTrips() {
+  return useLiveQuery(() => db.removedTrips.orderBy('removedAt').reverse().toArray(), []) ?? []
+}
+
 export function useTransactions(order: 'asc' | 'desc' = 'desc') {
   return (
     useLiveQuery(async () => {

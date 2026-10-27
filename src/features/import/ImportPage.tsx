@@ -19,6 +19,7 @@ import {
 } from '../../lib/backup'
 import { todayIsoDate } from '../../lib/id'
 import { describeWriteResult, emptyWriteResult } from '../../lib/importMatch'
+import { RemovedTripsPanel } from './RemovedTripsPanel'
 import {
   describePlan,
   detectSpreadsheetKind,
@@ -400,6 +401,8 @@ export function ImportPage() {
           </p>
         ) : null}
       </HudPanel>
+
+      <RemovedTripsPanel />
 
       <HudPanel
         title="Settings · JSON snapshot"
