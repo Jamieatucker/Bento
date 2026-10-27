@@ -8,7 +8,12 @@ export function normalizePlannedItems(value: unknown): PlannedItem[] {
       const row = item as PlannedItem
       return typeof row.id === 'string' && typeof row.label === 'string' && Number.isFinite(row.amount)
     })
-    .map((item) => ({ id: item.id, label: item.label, amount: item.amount }))
+    .map((item) => ({
+      id: item.id,
+      label: item.label,
+      amount: item.amount,
+      ...(item.logged === true ? { logged: true } : {}),
+    }))
 }
 
 /** Fill fields added in v2 so old Dexie rows and JSON backups still work. */

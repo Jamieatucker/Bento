@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Budget, Transaction } from '../src/db/types'
+import { normalizeBudget } from '../src/lib/budgetNormalize'
 import { budgetBars, tripSpend } from '../src/lib/budgetSpend'
 import { resolveTripLimit } from '../src/lib/tripPlan'
 
@@ -42,7 +43,7 @@ describe('tripSpend: Planned Expenses count toward the progress bar', () => {
         { id: 'ride', label: 'Rideshare', amount: 80 },
       ],
     })
-    expect(tripSpend(b, [])).toEqual({ planned: 200, logged: 0, spent: 200 })
+    expect(tripSpend(b, [])).toEqual({ planned: 200, alreadyLogged: 0, logged: 0, spent: 200 })
   })
 
   it('adds in-window expense transactions and ignores income and out-of-window rows', () => {
@@ -53,7 +54,7 @@ describe('tripSpend: Planned Expenses count toward the progress bar', () => {
       expense('2026-10-17', 99),
       expense('2026-10-13', 500, 'income'),
     ]
-    expect(tripSpend(b, txs)).toEqual({ planned: 120, logged: 40, spent: 160 })
+    expect(tripSpend(b, txs)).toEqual({ planned: 120, alreadyLogged: 0, logged: 40, spent: 160 })
   })
 
   it('ignores zero, negative, and malformed planned amounts', () => {
@@ -66,6 +67,38 @@ describe('tripSpend: Planned Expenses count toward the progress bar', () => {
       ],
     })
     expect(tripSpend(b, []).spent).toBe(25)
+  })
+
+  it('leaves out Planned Expenses marked already logged so a matching transaction is not counted twice', () => {
+    const b = trip({
+      plannedItems: [
+        { id: 'food', label: 'Food', amount: 120, logged: true },
+        { id: 'ride', label: 'Rideshare', amount: 80 },
+      ],
+    })
+    const txs = [expense('2026-10-12', 120)]
+    expect(tripSpend(b, txs)).toEqual({
+      planned: 80,
+      alreadyLogged: 120,
+      logged: 120,
+      spent: 200,
+    })
+    expect(tripSpend(b, []).spent).toBe(80)
+  })
+
+  it('keeps a logged flag through normalize and drops any other logged value', () => {
+    const b = trip({
+      plannedItems: [
+        { id: 'food', label: 'Food', amount: 40, logged: true },
+        { id: 'ride', label: 'Rideshare', amount: 10, logged: false },
+        { id: 'bad', label: 'Bad', amount: Number.NaN, logged: true },
+      ],
+    })
+    const items = normalizeBudget(b).plannedItems
+    expect(items.find((item) => item.id === 'food')?.logged).toBe(true)
+    expect(items.find((item) => item.id === 'ride')?.logged).toBeUndefined()
+    expect(items.some((item) => item.id === 'bad')).toBe(false)
+    expect(tripSpend(b, []).spent).toBe(10)
   })
 
   it('Command bars use the same total, so the two tabs agree', () => {

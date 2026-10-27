@@ -32,6 +32,8 @@ export interface PlannedItem {
   id: string
   label: string
   amount: number
+  /** True when this amount is also a transaction, so the progress bar does not count it twice. */
+  logged?: boolean
 }
 
 /** A trip / budget timeline: spend between startDate and endDate counts toward the limit. */
