@@ -1,11 +1,14 @@
 #!/bin/bash
-# Double-click entry point. Opens Terminal and runs the finance-tracker
-# command that lives next to this app. Keep the .app inside the project folder.
+# Double-click entry point. Opens one Terminal window and runs the
+# finance-tracker command that lives next to this app. Keep the .app inside
+# the project folder.
 
 set -euo pipefail
 
-APP_DIR="$(cd "$(dirname "$0")/../../.." && pwd)"
+CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"
+APP_DIR="$(cd "$CONTENTS/../.." && pwd)"
 SCRIPT="$APP_DIR/finance-tracker"
+OPEN_TERMINAL="$CONTENTS/Resources/open-terminal.applescript"
 
 if [ "${FINANCE_TRACKER_DRY_RUN:-}" = "1" ]; then
   echo "$SCRIPT"
@@ -17,16 +20,7 @@ if [ ! -x "$SCRIPT" ]; then
   exit 1
 fi
 
-if ! osascript - "$SCRIPT" <<'APPLESCRIPT'
-on run argv
-  set scriptPath to item 1 of argv
-  tell application "Terminal"
-    activate
-    do script "exec " & quoted form of scriptPath
-  end tell
-end run
-APPLESCRIPT
-then
+if ! osascript "$OPEN_TERMINAL" "$SCRIPT"; then
   osascript -e 'display dialog "Finance Tracker could not open Terminal. In Terminal, run ./finance-tracker from the project folder instead." buttons {"OK"} with icon caution' >/dev/null
   exit 1
 fi
