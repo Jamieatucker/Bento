@@ -13,6 +13,26 @@ URL="http://localhost:${PORT}/"
 NO_OPEN=0
 MODE="run"
 
+# IndexedDB is per browser profile, so always open the same one or saved trips
+# look "gone" when another profile window happens to be in front.
+# Override in .finance-tracker.local (KEY=value lines) or the environment.
+# FINANCE_TRACKER_PROFILE is a Chromium profile directory (Brave/Chrome/Edge);
+# set it empty for Safari/Firefox, and set FINANCE_TRACKER_BROWSER empty to
+# use the system default browser.
+CONFIG_FILE="$ROOT/.finance-tracker.local"
+CFG_BROWSER="Brave Browser"
+CFG_PROFILE="Default"
+if [ -f "$CONFIG_FILE" ]; then
+  while IFS='=' read -r key value || [ -n "$key" ]; do
+    case "$key" in
+      FINANCE_TRACKER_BROWSER) CFG_BROWSER="$value" ;;
+      FINANCE_TRACKER_PROFILE) CFG_PROFILE="$value" ;;
+    esac
+  done < "$CONFIG_FILE"
+fi
+BROWSER_APP="${FINANCE_TRACKER_BROWSER-$CFG_BROWSER}"
+BROWSER_PROFILE="${FINANCE_TRACKER_PROFILE-$CFG_PROFILE}"
+
 for arg in "$@"; do
   case "$arg" in
     --help|-h) MODE="help" ;;
@@ -33,14 +53,46 @@ Usage: ./finance-tracker [--check] [--no-open]
 Starts the Finance Tracker web app and opens it in your browser.
 Leave the Terminal window open while you use the app. Press Ctrl+C to stop it.
 
-  --check     Show the Node version and project path, then exit
+  --check     Show the Node version, project path, and browser, then exit
   --no-open   Start the server without opening a browser
   --help      Show this message
+
+The app opens in "$BROWSER_APP" (profile "$BROWSER_PROFILE") so your data
+is always in the same browser profile. Change that in .finance-tracker.local:
+  FINANCE_TRACKER_BROWSER=Brave Browser
+  FINANCE_TRACKER_PROFILE=Default
 
 You can also double-click "Finance Tracker.app" in this folder.
 EOF
   exit 0
 fi
+
+browser_installed() {
+  [ -n "$BROWSER_APP" ] || return 1
+  [ -d "/Applications/$BROWSER_APP.app" ] || [ -d "$HOME/Applications/$BROWSER_APP.app" ]
+}
+
+# Prints the command that opens the app, one argument per line.
+open_command() {
+  if browser_installed; then
+    if [ -n "$BROWSER_PROFILE" ]; then
+      printf '%s\n' open -na "$BROWSER_APP" --args "--profile-directory=$BROWSER_PROFILE" "$URL"
+    else
+      printf '%s\n' open -a "$BROWSER_APP" "$URL"
+    fi
+  else
+    printf '%s\n' open "$URL"
+  fi
+}
+
+open_app() {
+  local args=()
+  local line
+  while IFS= read -r line; do
+    args+=("$line")
+  done < <(open_command)
+  "${args[@]}"
+}
 
 # Prefer a Node 18+ we know about. The default /usr/local/bin/node on this
 # Mac is still v16, which cannot run Vite.
@@ -97,6 +149,12 @@ if [ "$MODE" = "check" ]; then
     echo "Dependencies: will install on first launch"
   fi
   echo "URL: $URL"
+  if browser_installed; then
+    echo "Browser: $BROWSER_APP${BROWSER_PROFILE:+ (profile $BROWSER_PROFILE)}"
+  else
+    echo "Browser: system default"
+  fi
+  echo "Open command: $(open_command | tr '\n' ' ' | sed 's/ $//')"
   exit 0
 fi
 
@@ -117,7 +175,7 @@ server_up() {
 if server_up || lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   echo "Finance Tracker is already running at $URL"
   if [ "$NO_OPEN" -eq 0 ]; then
-    open "$URL"
+    open_app
     echo "Opened it in your browser. You can close this window."
   fi
   exit 0
@@ -128,7 +186,7 @@ if [ "$NO_OPEN" -eq 0 ]; then
     i=0
     while [ "$i" -lt 120 ]; do
       if curl -sf -o /dev/null --max-time 1 "$URL"; then
-        open "$URL"
+        open_app
         exit 0
       fi
       i=$((i + 1))

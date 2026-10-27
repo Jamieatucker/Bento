@@ -3,6 +3,8 @@ import { db } from './database'
 import type { Budget, Category, Subscription, Transaction } from './types'
 import { normalizeBudget, normalizePlannedItems } from '../lib/budgetNormalize'
 import { createId, nowIso, todayIsoDate } from '../lib/id'
+import { requestPersistentStorage } from '../lib/storagePersist'
+import { expiredTripIds } from '../lib/tripRetention'
 import {
   budgetMatchKey,
   emptyWriteResult,
@@ -348,6 +350,16 @@ export const budgetsRepo = {
     await db.budgets.delete(id)
   },
 
+  /** Delete trips whose end date is more than `TRIP_RETENTION_DAYS` before `today`. Returns how many were removed. */
+  async purgeExpired(today: string = todayIsoDate()): Promise<number> {
+    return db.transaction('rw', db.budgets, async () => {
+      const rows = (await db.budgets.toArray()).map(normalizeBudget)
+      const ids = expiredTripIds(rows, today)
+      if (ids.length > 0) await db.budgets.bulkDelete(ids)
+      return ids.length
+    })
+  },
+
   /** Patch a subset of fields (used by inline date edits). */
   async update(id: string, patch: Partial<Omit<Budget, 'id' | 'createdAt'>>): Promise<void> {
     if (patch.categoryId !== undefined) {
@@ -483,13 +495,24 @@ export const transactionsRepo = {
   },
 }
 
+/** Expiry cleanup must never block the app from opening. */
+export async function purgeExpiredTripsSafely(today?: string): Promise<number> {
+  try {
+    return await budgetsRepo.purgeExpired(today)
+  } catch (err) {
+    console.warn('Could not remove finished trips', err)
+    return 0
+  }
+}
+
 let bootstrapOnce: Promise<void> | null = null
 
 export async function bootstrapDb(): Promise<void> {
   if (!bootstrapOnce) {
     bootstrapOnce = (async () => {
+      void requestPersistentStorage()
       await ensureSeedCategories()
-      void todayIsoDate()
+      await purgeExpiredTripsSafely()
     })().catch((err) => {
       bootstrapOnce = null
       throw err
