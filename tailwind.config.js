@@ -4,30 +4,39 @@ export default {
   theme: {
     extend: {
       colors: {
-        void: '#000000',
-        panel: '#141414',
-        cyan: {
-          DEFAULT: '#00e5ff',
-          dim: 'rgba(0, 229, 255, 0.45)',
+        void: '#120C0A',
+        panel: '#241812',
+        wood: {
+          DEFAULT: '#C4A484',
+          deep: '#8B5A3C',
         },
-        grey: '#c8ccd2',
-        ink: '#f2f4f6',
-        mute: '#c8ccd2',
-        danger: '#ff8a94',
+        shu: {
+          DEFAULT: '#FF8A7A',
+          solid: '#C44536',
+        },
+        cyan: {
+          DEFAULT: '#FF8A7A',
+          dim: 'rgba(255, 138, 122, 0.45)',
+        },
+        grey: '#CDBFB0',
+        ink: '#F7F0E8',
+        mute: '#D8CBBE',
+        danger: '#FF9A8C',
       },
       fontFamily: {
-        display: ['"Orbitron"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"Share Tech Mono"', 'ui-monospace', 'monospace'],
-        body: ['"Rajdhani"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Shippori Mincho"', 'ui-serif', 'Georgia', 'serif'],
+        body: ['"Zen Kaku Gothic New"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"Zen Kaku Gothic New"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        hud: '0 0 0 1px rgba(0, 229, 255, 0.45), 0 0 24px rgba(0, 229, 255, 0.28)',
+        hud: '0 10px 30px rgba(0, 0, 0, 0.35)',
+        bento: '0 10px 30px rgba(0, 0, 0, 0.35)',
       },
-      backgroundImage: {
-        grid: 'linear-gradient(rgba(0, 229, 255, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 229, 255, 0.08) 1px, transparent 1px)',
+      minHeight: {
+        touch: 'var(--touch-min)',
       },
-      backgroundSize: {
-        grid: '48px 48px',
+      minWidth: {
+        touch: 'var(--touch-min)',
       },
     },
   },

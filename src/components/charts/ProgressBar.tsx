@@ -24,7 +24,7 @@ export function ProgressBar({ spent, limit, label, testId }: ProgressBarProps) {
   return (
     <div data-testid={testId}>
       <div className="mb-2 flex flex-wrap items-end justify-between gap-2 font-body text-lg">
-        <span className={over ? 'text-danger' : 'text-cyan'}>
+        <span className={over ? 'text-danger' : 'text-shu'}>
           {formatMoney(spent)} / {formatMoney(limit)}
           {over ? ' — over limit' : ''}
         </span>
@@ -45,7 +45,7 @@ export function ProgressBar({ spent, limit, label, testId }: ProgressBarProps) {
           y={0}
           width={Math.max(spent > 0 ? 4 : 0, x(Math.min(spent, max)))}
           height={height}
-          fill={over ? THEME.danger : THEME.cyan}
+          fill={over ? THEME.danger : THEME.shu}
         />
       </svg>
     </div>

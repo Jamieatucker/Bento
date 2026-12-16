@@ -93,14 +93,17 @@ export async function restoreBackup(backup: FinanceBackup): Promise<void> {
   )
 }
 
+/** Download name `bento-backup-[YYYY-MM-DD].json` from the snapshot timestamp. */
+export function backupDownloadName(exportedAt: string): string {
+  return `bento-backup-${exportedAt.slice(0, 10)}.json`
+}
+
 export function downloadBackupFile(backup: FinanceBackup, filename?: string): void {
   const blob = new Blob([backupToJson(backup)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download =
-    filename ??
-    `financetracker-backup-${backup.exportedAt.slice(0, 10)}.json`
+  a.download = filename ?? backupDownloadName(backup.exportedAt)
   a.click()
   URL.revokeObjectURL(url)
 }

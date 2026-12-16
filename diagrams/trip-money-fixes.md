@@ -46,7 +46,7 @@ flowchart TB
   Planned[Planned Expenses not already logged] --> Spend[tripSpend]
   Txns[Expense transactions in start..end] --> Spend
   Spend --> TripBar[Trip Budgets: timeline bar]
-  Spend --> CmdBars[Command: trip bars]
+  Spend --> CmdBars[Digest: trip bars]
   Limit[resolveTripLimit: typed → Money I have → planned] --> TripBar
 
   Cash[Current money total + period] --> PlanCash[planCash]
@@ -64,5 +64,5 @@ flowchart TB
 1. The bundled AppleScript checks whether Terminal is running before talking to it, so a cold launch reuses Terminal's startup window.
 2. Browser data is per profile. The launcher opens the profile that already has trip data, unless config or the environment names one.
 3. Finished trips move to a 30-day restore list. A trip you delete yourself does not. Persistent storage keeps the browser from evicting them.
-4. One `tripSpend` number drives both the Trip Budgets bar and the Command chart, so the tabs never disagree.
-5. Your Money is on Command and reads the same trips and subscriptions it did before.
+4. One `tripSpend` number drives both the Trip Budgets bar and the Digest chart, so the tabs never disagree.
+5. Your Money is on Digest and reads the same trips and subscriptions it did before.

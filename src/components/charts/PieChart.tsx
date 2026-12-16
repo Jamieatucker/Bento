@@ -50,7 +50,7 @@ export function PieChart({
               key={a.data.id}
               d={path(a) ?? undefined}
               fill={chartColor(i, arcs.length)}
-              stroke="#000000"
+              stroke="#120C0A"
               strokeWidth={3}
             >
               <title>
@@ -76,7 +76,7 @@ export function PieChart({
             </span>
           </li>
         ))}
-        <li className="border-t-2 border-cyan/30 pt-2 font-body text-lg font-semibold text-cyan">
+        <li className="border-t-2 border-shu/30 pt-2 font-body text-lg font-semibold text-shu">
           {totalLabel ?? `Total ${formatMoney(total)}`}
         </li>
       </ul>

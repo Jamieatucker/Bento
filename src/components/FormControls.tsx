@@ -16,7 +16,7 @@ interface FieldProps {
 export function Field({ label, hint, children }: FieldProps) {
   return (
     <label className="flex flex-col gap-1.5 font-body text-base text-mute">
-      <span className="font-body text-base font-semibold tracking-wide text-cyan">{label}</span>
+      <span className="font-body text-base font-semibold tracking-wide text-shu">{label}</span>
       {children}
       {hint ? <span className="text-base text-mute">{hint}</span> : null}
     </label>
@@ -24,7 +24,7 @@ export function Field({ label, hint, children }: FieldProps) {
 }
 
 const inputClass =
-  'min-h-11 w-full rounded-sm border-2 border-grey/60 bg-void px-3 py-2 font-body text-lg text-ink outline-none focus-visible:border-cyan'
+  'min-h-11 w-full rounded-sm border-2 border-grey/60 bg-void px-3 py-2 font-body text-lg text-ink outline-none focus-visible:border-shu'
 
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClass} ${props.className ?? ''}`} />
@@ -48,7 +48,7 @@ export function FormShell({ onSubmit, children, submitLabel }: FormShellProps) {
   return (
     <form
       onSubmit={onSubmit}
-      className="grid gap-4 rounded-sm border-2 border-dashed border-cyan/40 bg-void/60 p-4 sm:grid-cols-2"
+      className="grid gap-4 rounded-sm border-2 border-dashed border-shu/40 bg-void/60 p-4 sm:grid-cols-2"
     >
       {children}
       <div className="sm:col-span-2">
@@ -70,7 +70,7 @@ interface InlineDateFieldProps {
 /** Date cell that writes straight to the store; ignores incomplete/cleared input. */
 export function InlineDateField({ label, value, hideLabel, onCommit }: InlineDateFieldProps) {
   return (
-    <label className="flex flex-wrap items-center gap-2 font-body text-base font-semibold text-cyan">
+    <label className="flex flex-wrap items-center gap-2 font-body text-base font-semibold text-shu">
       {hideLabel ? null : <span>{label}</span>}
       <input
         type="date"
@@ -80,7 +80,7 @@ export function InlineDateField({ label, value, hideLabel, onCommit }: InlineDat
           const next = e.target.value
           if (/^\d{4}-\d{2}-\d{2}$/.test(next)) onCommit(next)
         }}
-        className="min-h-11 rounded-sm border-2 border-grey/60 bg-void px-3 py-2 font-body text-lg font-normal text-ink outline-none focus-visible:border-cyan"
+        className="min-h-11 rounded-sm border-2 border-grey/60 bg-void px-3 py-2 font-body text-lg font-normal text-ink outline-none focus-visible:border-shu"
       />
     </label>
   )

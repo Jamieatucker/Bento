@@ -101,7 +101,7 @@ describe('tripSpend: Planned Expenses count toward the progress bar', () => {
     expect(tripSpend(b, []).spent).toBe(10)
   })
 
-  it('Command bars use the same total, so the two tabs agree', () => {
+  it('Digest bars use the same total, so the two tabs agree', () => {
     const b = trip({ limitAmount: 150, plannedItems: [{ id: 'food', label: 'Food', amount: 120 }] })
     const [bar] = budgetBars([b], [expense('2026-10-12', 40)])
     expect(bar.spent).toBe(160)

@@ -1,0 +1,19 @@
+/* Bento tokens — brown wood, lacquer black, shu red. WCAG 2 AA on lacquer. */
+:root {
+  --bento-lacquer: #120c0a;
+  --bento-panel: #241812;
+  --bento-wood: #c4a484;
+  --bento-wood-deep: #8b5a3c;
+  --bento-shu: #ff8a7a;
+  --bento-shu-solid: #c44536;
+  --bento-ink: #f7f0e8;
+  --bento-mute: #d8cbbe;
+  --bento-grey: #cdbfb0;
+  --bento-danger: #ff9a8c;
+  --bento-glow: rgba(255, 138, 122, 0.28);
+  --bento-line: rgba(196, 164, 132, 0.35);
+  --touch-min: 2.75rem;
+  --space-shell: clamp(1rem, 4vw, 1.5rem);
+  --header-h: 4.5rem;
+  color-scheme: dark;
+}

@@ -59,7 +59,7 @@ export function TripRetentionSetting() {
         </button>
       </form>
       {note ? (
-        <p className="mt-3 font-body text-lg text-cyan" role="status">
+        <p className="mt-3 font-body text-lg text-shu" role="status">
           {note}
         </p>
       ) : null}

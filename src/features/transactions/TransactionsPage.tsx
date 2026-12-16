@@ -156,9 +156,9 @@ export function TransactionsPage() {
         </p>
       ) : null}
 
-      <div className="mt-5 overflow-x-auto border-2 border-cyan/30">
+      <div className="mt-5 overflow-x-auto border-2 border-shu/30">
         <table className="w-full min-w-[36rem] text-left font-body text-lg">
-          <thead className="bg-cyan/10 text-cyan">
+          <thead className="bg-shu/10 text-shu">
             <tr>
               <th className="px-3 py-3 font-semibold">Date</th>
               <th className="px-3 py-3 font-semibold">Description</th>
@@ -182,7 +182,7 @@ export function TransactionsPage() {
                 const cat = categories.find((c) => c.id === t.categoryId)
                 const sub = subscriptions.find((s) => s.id === t.subscriptionId)
                 return (
-                  <tr key={t.id} className="border-t border-cyan/20 text-ink">
+                  <tr key={t.id} className="border-t border-shu/20 text-ink">
                     <td className="px-3 py-3 text-mute">
                       <InlineDateField
                         label={`Date for ${t.description}`}
@@ -196,7 +196,7 @@ export function TransactionsPage() {
                     </td>
                     <td className="px-3 py-3">{t.description}</td>
                     <td className="px-3 py-3">{t.type}</td>
-                    <td className={`px-3 py-3 ${t.type === 'income' ? 'text-cyan' : 'text-ink'}`}>
+                    <td className={`px-3 py-3 ${t.type === 'income' ? 'text-shu' : 'text-ink'}`}>
                       {t.type === 'income' ? '+' : '−'}
                       {formatMoney(t.amount)}
                     </td>

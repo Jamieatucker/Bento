@@ -164,7 +164,7 @@ export function BudgetsPage() {
             />
           </Field>
           <div className="sm:col-span-2 space-y-3">
-            <p className="font-body text-base font-semibold tracking-wide text-cyan">
+            <p className="font-body text-base font-semibold tracking-wide text-shu">
               Planned Expenses
             </p>
             <p className="font-body text-base text-mute">
@@ -190,7 +190,7 @@ export function BudgetsPage() {
                 <label className="flex min-h-11 items-center gap-2 font-body text-base text-ink">
                   <input
                     type="checkbox"
-                    className="size-5 accent-cyan"
+                    className="size-5 accent-shu"
                     checked={item.logged === true}
                     aria-label={`Already logged: ${item.label || 'planned category'}`}
                     onChange={(e) => setItem(item.id, { logged: e.target.checked })}
@@ -263,14 +263,14 @@ export function BudgetsPage() {
               <li
                 key={b.id}
                 data-testid={`trip-timeline-${b.name}`}
-                className="border-2 border-cyan/30 bg-void p-4"
+                className="border-2 border-shu/30 bg-void p-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 max-w-full flex-1">
                     <p className="break-words font-display text-xl text-ink">
                       {b.name}
                       {editingId === b.id ? (
-                        <span className="ml-2 font-body text-base text-cyan">editing</span>
+                        <span className="ml-2 font-body text-base text-shu">editing</span>
                       ) : null}
                     </p>
                     <p className="font-body text-lg text-mute">

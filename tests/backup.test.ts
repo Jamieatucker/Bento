@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   BACKUP_VERSION,
+  backupDownloadName,
   backupToJson,
   isFinanceBackup,
   parseBackupJson,
@@ -41,5 +42,9 @@ describe('JSON backup helpers', () => {
     expect(isFinanceBackup({ version: 2, categories: [] })).toBe(false)
     expect(() => parseBackupJson('{not json')).toThrow(/not valid JSON/)
     expect(() => parseBackupJson('{"version":1}')).toThrow(/missing required/)
+  })
+
+  it('names the download bento-backup-[date].json', () => {
+    expect(backupDownloadName('2026-12-16T08:45:00.000Z')).toBe('bento-backup-2026-12-16.json')
   })
 })

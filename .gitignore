@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+storybook-static
 
 # Playwright
 test-results
@@ -28,3 +29,8 @@ blob-report
 *.njsproj
 *.sln
 *.sw?
+
+# Agent / planning files stay local (not part of the GitHub repo)
+.cursor/rules/
+specific_rule_files/
+tasks/

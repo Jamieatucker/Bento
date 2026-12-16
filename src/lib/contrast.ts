@@ -31,14 +31,16 @@ export const WCAG_AA_NORMAL = 4.5
 export const WCAG_AA_LARGE = 3
 
 /**
- * Locked palette. Cyan is primary, black is secondary, grey is tertiary.
- * Pairings are chosen so body and mute text meet WCAG 2 AA on black.
+ * Locked Bento palette. Shu red is primary, lacquer black is secondary,
+ * wood brown is tertiary. Pairings meet WCAG 2 AA on lacquer and panels.
  */
 export const THEME = {
-  cyan: '#00E5FF',
-  black: '#000000',
-  panel: '#141414',
-  grey: '#C8CCD2',
-  ink: '#F2F4F6',
-  danger: '#FF8A94',
+  shu: '#FF8A7A',
+  cyan: '#FF8A7A',
+  brown: '#C4A484',
+  black: '#120C0A',
+  panel: '#241812',
+  grey: '#CDBFB0',
+  ink: '#F7F0E8',
+  danger: '#FF9A8C',
 } as const

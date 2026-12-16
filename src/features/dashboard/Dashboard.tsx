@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { BarChart } from '../../components/charts/BarChart'
 import { PieChart } from '../../components/charts/PieChart'
-import { HudPanel } from '../../components/HudPanel'
+import { BentoCell } from '../../components/molecules/BentoCell'
+import { BentoGrid, BentoSpan } from '../../components/organisms/BentoGrid'
 import type { FeatureId } from '../../components/NavTabs'
 import {
   useBudgets,
@@ -33,88 +34,98 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   }, [transactions])
 
   return (
-    <div className="space-y-5">
-      <HudPanel
-        title="Command"
-        subtitle="A visual snapshot of active subscriptions, budget spend, and the local ledger. Data never leaves this device."
-      >
-        <div className="grid gap-3 sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => onNavigate('subscriptions')}
-            className="min-h-11 border-2 border-cyan/40 bg-void px-4 py-4 text-left transition hover:border-cyan hover:shadow-hud"
-          >
-            <p className="font-body text-base font-semibold text-mute">Monthly subscriptions</p>
-            <p className="mt-1 font-display text-2xl text-cyan">{formatMoney(burn)}</p>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('budgets')}
-            className="min-h-11 border-2 border-cyan/40 bg-void px-4 py-4 text-left transition hover:border-cyan hover:shadow-hud"
-          >
-            <p className="font-body text-base font-semibold text-mute">Trip budgets</p>
-            <p className="mt-1 font-display text-2xl text-cyan">{String(budgets.length)}</p>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('transactions')}
-            className="min-h-11 border-2 border-cyan/40 bg-void px-4 py-4 text-left transition hover:border-cyan hover:shadow-hud"
-          >
-            <p className="font-body text-base font-semibold text-mute">Net (all time)</p>
-            <p className="mt-1 font-display text-2xl text-cyan">{formatMoney(net)}</p>
-          </button>
-        </div>
-      </HudPanel>
+    <BentoGrid>
+      <BentoSpan>
+        <BentoCell
+          title="Digest"
+          subtitle="Subscriptions, trip budgets, and the ledger, packed like a bento tray. Data never leaves this device."
+        >
+          <div className="grid gap-3 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('subscriptions')}
+              className="bento-lift min-h-11 rounded-xl border-2 border-wood/40 bg-void px-4 py-4 text-left transition hover:border-shu"
+            >
+              <p className="font-body text-base font-semibold text-mute">Monthly subscriptions</p>
+              <p className="mt-1 font-display text-2xl text-shu">{formatMoney(burn)}</p>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('budgets')}
+              className="bento-lift min-h-11 rounded-xl border-2 border-wood/40 bg-void px-4 py-4 text-left transition hover:border-shu"
+            >
+              <p className="font-body text-base font-semibold text-mute">Trip budgets</p>
+              <p className="mt-1 font-display text-2xl text-shu">{String(budgets.length)}</p>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('transactions')}
+              className="bento-lift min-h-11 rounded-xl border-2 border-wood/40 bg-void px-4 py-4 text-left transition hover:border-shu"
+            >
+              <p className="font-body text-base font-semibold text-mute">Net (all time)</p>
+              <p className="mt-1 font-display text-2xl text-shu">{formatMoney(net)}</p>
+            </button>
+          </div>
+        </BentoCell>
+      </BentoSpan>
 
-      <CashPlanPanel budgets={budgets} monthlySubscriptionBurn={burn} />
+      <BentoSpan>
+        <CashPlanPanel budgets={budgets} monthlySubscriptionBurn={burn} />
+      </BentoSpan>
 
-      <HudPanel
-        title="Active subscriptions"
-        subtitle="Each slice is the monthly equivalent of that charge."
-        actions={
-          <button type="button" className="ft-btn border-2 border-grey text-ink" onClick={() => onNavigate('subscriptions')}>
-            Open tab
-          </button>
-        }
-      >
-        <PieChart
-          slices={slices}
-          title="Active subscription spend"
-          emptyMessage="No active subscriptions with a price yet. Add one on the Subscriptions tab."
-        />
-      </HudPanel>
+      <BentoSpan span="half">
+        <BentoCell
+          title="Active subscriptions"
+          subtitle="Each slice is the monthly equivalent of that charge."
+          actions={
+            <button type="button" className="ft-btn border-2 border-grey text-ink" onClick={() => onNavigate('subscriptions')}>
+              Open tab
+            </button>
+          }
+        >
+          <PieChart
+            slices={slices}
+            title="Active subscription spend"
+            emptyMessage="No active subscriptions with a price yet. Add one on the Subscriptions tab."
+          />
+        </BentoCell>
+      </BentoSpan>
 
-      <HudPanel
-        title="Trip budgets"
-        subtitle="Spent versus limit on each trip timeline. Cyan is within the limit; red is over."
-        actions={
-          <button type="button" className="ft-btn border-2 border-grey text-ink" onClick={() => onNavigate('budgets')}>
-            Open tab
-          </button>
-        }
-      >
-        <BarChart bars={bars} />
-      </HudPanel>
+      <BentoSpan span="half">
+        <BentoCell
+          title="Trip budgets"
+          subtitle="Spent versus limit on each trip timeline. The fill turns brighter red when spend is over the limit."
+          actions={
+            <button type="button" className="ft-btn border-2 border-grey text-ink" onClick={() => onNavigate('budgets')}>
+              Open tab
+            </button>
+          }
+        >
+          <BarChart bars={bars} />
+        </BentoCell>
+      </BentoSpan>
 
-      <HudPanel
-        title="Transactions"
-        subtitle="Newest first. Edit or delete rows on the Transactions tab."
-        actions={
-          <button
-            type="button"
-            className="ft-btn border-2 border-grey text-ink"
-            onClick={() => onNavigate('transactions')}
-          >
-            Open tab
-          </button>
-        }
-      >
-        <CommandTransactionsTable
-          transactions={transactions}
-          categories={categories}
-          subscriptions={subscriptions}
-        />
-      </HudPanel>
-    </div>
+      <BentoSpan>
+        <BentoCell
+          title="Transactions"
+          subtitle="Newest first. Edit or delete rows on the Transactions tab."
+          actions={
+            <button
+              type="button"
+              className="ft-btn border-2 border-grey text-ink"
+              onClick={() => onNavigate('transactions')}
+            >
+              Open tab
+            </button>
+          }
+        >
+          <CommandTransactionsTable
+            transactions={transactions}
+            categories={categories}
+            subscriptions={subscriptions}
+          />
+        </BentoCell>
+      </BentoSpan>
+    </BentoGrid>
   )
 }

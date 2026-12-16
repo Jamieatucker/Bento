@@ -267,11 +267,11 @@ export function ImportPage() {
           onDrop={onDrop}
           className={`flex min-h-11 cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed px-4 py-10 text-center transition ${
             dragOver
-              ? 'border-cyan bg-cyan/10 shadow-hud'
-              : 'border-cyan/50 bg-void hover:border-cyan hover:shadow-hud'
+              ? 'border-shu bg-shu/10 shadow-bento'
+              : 'border-shu/50 bg-void hover:border-shu hover:shadow-bento'
           }`}
         >
-          <span className="font-display text-xl text-cyan">Drop or select a file</span>
+          <span className="font-display text-xl text-shu">Drop or select a file</span>
           <span className="font-body text-lg text-mute">.csv · .tsv · .xlsx</span>
           <input
             type="file"
@@ -295,9 +295,9 @@ export function ImportPage() {
         ) : null}
 
         {sheet && sheet.headers.length > 0 ? (
-          <div className="mt-4 overflow-x-auto border-2 border-cyan/30">
+          <div className="mt-4 overflow-x-auto border-2 border-shu/30">
             <table className="w-full min-w-[28rem] text-left font-body text-lg">
-              <thead className="bg-cyan/10 text-cyan">
+              <thead className="bg-shu/10 text-shu">
                 <tr>
                   {sheet.headers.map((h) => (
                     <th key={h} className="px-2 py-2 font-normal">
@@ -308,7 +308,7 @@ export function ImportPage() {
               </thead>
               <tbody>
                 {sheet.rows.slice(0, 8).map((row, i) => (
-                  <tr key={i} className="border-t border-cyan/10 text-ink">
+                  <tr key={i} className="border-t border-shu/10 text-ink">
                     {sheet.headers.map((h) => (
                       <td key={h} className="px-2 py-1.5">
                         {row[h] == null ? '—' : String(row[h])}
@@ -327,9 +327,9 @@ export function ImportPage() {
         ) : null}
 
         {sheet && mapping ? (
-          <div className="mt-4 border-2 border-cyan/30 bg-void p-4">
+          <div className="mt-4 border-2 border-shu/30 bg-void p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-body text-lg font-semibold text-cyan">
+              <p className="font-body text-lg font-semibold text-shu">
                 Column mapping — override any wrong guess
               </p>
               {overrideCount > 0 ? (
@@ -367,9 +367,9 @@ export function ImportPage() {
 
             <p
               data-testid="mapping-preview"
-              className="mt-3 font-body text-lg leading-relaxed text-cyan"
+              className="mt-3 font-body text-lg leading-relaxed text-shu"
             >
-              <span className={mapping.drafts.length ? 'text-cyan' : 'text-danger'}>
+              <span className={mapping.drafts.length ? 'text-shu' : 'text-danger'}>
                 {mapping.drafts.length} of {sheet.rows.length} row(s) will import
               </span>
               {missingRequired.length > 0
@@ -391,9 +391,9 @@ export function ImportPage() {
           </button>
         ) : null}
 
-        {progress ? <p className="mt-3 font-body text-lg text-cyan">{progress}</p> : null}
+        {progress ? <p className="mt-3 font-body text-lg text-shu">{progress}</p> : null}
         {message ? (
-          <p data-testid="import-message" className="mt-3 font-body text-lg text-cyan" role="status">
+          <p data-testid="import-message" className="mt-3 font-body text-lg text-shu" role="status">
             {message}
           </p>
         ) : null}

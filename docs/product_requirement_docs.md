@@ -1,50 +1,56 @@
-# Product Requirements — FinanceTracker
+# Product Requirements — Bento
 
 ## Why this project exists
 
-People need a personal finance system that stays private, works without Wi‑Fi, and covers the three loops that actually matter day to day: **subscriptions**, **trip budgets** (date-range timelines plus a vacation planner), and **transactions**. Cookie-cutter budget apps lock you into someone else’s dashboard; spreadsheets are flexible but brittle and offline-hostile for mobile. FinanceTracker is a **local-first, modular PWA** that keeps every byte on the user’s device.
+People need a personal finance system that stays private, works without Wi‑Fi, and covers the three loops that actually matter day to day: **subscriptions**, **trip budgets**, and **transactions**. Bento (formerly Finance-Tracker) presents those loops as neat compartments, the way a Japanese bento box keeps food organized in one tray. Data stays on the device. Spreadsheets can still be imported. The product is a **local-first, modular PWA**.
 
-Inspiration: modular trackers such as [Fina Money](https://www.fina.money/blog/build-your-own-finance-tracker) — flexibility of sheets + clarity of apps — without requiring a server or bank aggregation.
+Inspiration: modular trackers such as [Fina Money](https://www.fina.money/blog/build-your-own-finance-tracker), plus the compartment metaphor of a [bento](https://www.britannica.com/topic/bento) and [bento-grid](https://pixso.net/articles/bento-grids/) layouts.
 
 ## Problems it solves
 
 | Pain | Solution |
 |------|----------|
-| Data lives on someone else’s cloud | IndexedDB (Dexie) — 100% on-device |
-| Offline / travel / airplane mode | PWA shell + local DB; no network required after install |
-| Spreadsheet dump → nowhere to go | Import `.csv`, `.tsv`, `.xlsx` (extension + MIME); lazy SheetJS for XLSX |
+| Data lives on someone else’s cloud | IndexedDB (Dexie) — on-device only |
+| Offline / travel / airplane mode | PWA shell + local DB |
+| Spreadsheet dump → nowhere to go | Import `.csv`, `.tsv`, `.xlsx` |
 | Recurring charges surprise you | Subscription tracking with next-due and cost rollups |
-| Trip spend is hard to forecast | Trip planner (cash vs Planned Expenses for rideshare/food/events) plus a Budget Timeline whose bar shows Planned Expenses + in-range transactions vs the trip limit |
-| Trips vanish before the trip is over | Trips stay until the user deletes them or two days after the end date; storage is marked persistent and the launcher always opens the same browser profile |
-| Checking spendable cash takes too many clicks | Your Money (cash + period → Allowance Breakdown + Spendable) sits on the Command tab |
-| Device wipe / migration | Local JSON export/restore backup |
-| Monolithic UIs are hard to extend | Feature modules + shared CRUD hooks (`src/hooks/`) |
+| Trip spend is hard to forecast | Trip planner + Budget Timeline |
+| Trips vanish before the trip is over | Retention days + 30-day removed-trip bin |
+| Checking spendable cash takes too many clicks | Your Money on the Digest tray |
+| Subscription bills sneak up | Permission-based due-soon notifications on phone PWAs |
+| Device wipe / migration | Local JSON export/restore |
+| Cyber / HUD chrome fights money work | Japanese bento UI: brown, black, red compartments |
 
 ## Goals
 
 1. **Offline-first**: full CRUD for all three domains with zero external APIs at runtime.
-2. **Mobile + web**: responsive UI with WCAG 2 AA contrast and large type; cyan / black / grey chrome; installable PWA. Command shows the Your Money cash planner, a subscription pie (categorical hues, not theme-only), trip-budget bars, and a transactions table; Subscriptions repeats the pie above the edit form. The Trip Budgets tab has a D3 pie of Planned Expenses and progress bars for plan-vs-cash and spent-vs-limit (spent = Planned Expenses + in-window expense transactions).
-3. **Settings path**: the Settings tab holds spreadsheet upload (transactions / subscriptions / trip budgets) and JSON snapshot download/restore for taking a copy on a trip. Columns auto-detected (loose header match + content inference, missing dates = today) → override any wrong guess in the mapping dropdowns → preview → categories resolved/created from the sheet → chunked upsert to IndexedDB (same name or date+description replaces the existing row) → fix dates inline in the tab.
-4. **Relational integrity**: categories, subscriptions, budgets, and transactions linked via foreign-key-style fields + cascade rules in the data layer (IndexedDB has no native FKs; Dexie + app logic enforce them).
-5. **Modular**: add/remove feature folders without rewriting the shell.
-6. **Local backup**: JSON snapshot export/restore without a cloud provider.
-7. **One-click launch**: `Finance Tracker.app` / `./finance-tracker` open one Terminal window running the server and the app in the browser profile that already holds trip data (a config or environment profile still wins).
+2. **Mobile + web**: tablet and phone viewports, safe-area insets so the iPhone island does not cover controls, WCAG 2.0 AA contrast, installable PWA.
+3. **Bento compartments**: Digest, Subscriptions, Trip Budgets, Transactions, and Settings sit in a tray layout. Core finance logic is unchanged.
+4. **Settings path**: spreadsheet upload and JSON snapshot stay on Settings.
+5. **Relational integrity**: categories, subscriptions, budgets, and transactions keep existing FK-style rules.
+6. **Modular UI**: atomic components (atoms → molecules → organisms) so compartments can be restyled without rewriting repositories.
+7. **GitHub Pages ready**: `manifest.json`, `sw.js`, and icons use relative `./` paths.
 
-## Requirements — 2026-10-27 batch
+## Requirements — 2026-12-16 Bento conversion
 
 | # | Requirement | Acceptance |
 |---|-------------|------------|
-| R1 | Mac app / command opens one Terminal window | Cold or warm Terminal → exactly one new window, running the server |
-| R2 | Trips persist until deleted or 2 days after end | Trip ending D is visible through D+2, removed on D+3; in-progress trips never removed |
-| R3 | Planned Expenses show in the trip progress bar | Editing amounts and saving updates the bar; bar = planned + in-window expenses vs limit; blank limit → Money I have → planned total |
-| R4 | Rename "Planned trip spend" | Label reads "Planned Expenses" |
-| R5 | Your Money on Command | Panel rendered on Command, removed from Trip Budgets |
-| R6 | Allowance Breakdown + combined Spendable | Selected unit first, then per day and other units; one Spendable box; overcommitted warning under the total only when overcommitted |
+| B1 | Rename product to Bento | Document title, PWA name, and header read Bento |
+| B2 | Japanese brown / black / red theme | No Toonami, cyan HUD, Orbitron, or space copy |
+| B3 | Bento-box layout | Features render in modular compartments |
+| B4 | PWA files with relative paths | `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png` |
+| B5 | Mobile / tablet + island clearance | Safe-area padding; 375px has no horizontal overflow |
+| B6 | Core logic unchanged | Add subscriptions, transactions, and holiday/trip timelines as before |
+| B7 | Accessibility | WCAG 2.0: labels, contrast, keyboard, skip link |
+| B8 | Storybook + unit tests | Stories for UI; at least one unit test per new feature; tests in `tests/` |
+
+Earlier finance requirements (launcher, trip retention, Planned Expenses, Your Money) remain in force. See the 2026-10-27 batch in git history and `docs/trip-money-fixes-overview.md`.
 
 ## Out of scope (v1)
 
-- Bank / Plaid sync, multi-user auth, cloud sync/backup, tax filing, investment portfolios.
-- Server costs of any kind (by design).
+- Bank / Plaid sync, multi-user auth, cloud sync, tax filing, investments.
+- Changing Dexie schema or import math as part of the visual conversion.
+- Server costs of any kind.
 
 ## Personas
 
@@ -54,18 +60,17 @@ Inspiration: modular trackers such as [Fina Money](https://www.fina.money/blog/b
 ## Success criteria
 
 - App loads and mutates data with network disabled.
-- All three features usable end-to-end.
-- At least one unit test per new feature domain; docs ≤500 words overview; Mermaid diagram in `diagrams/`.
-- Memory Files (`docs/`, `tasks/`) stay current with implementation.
+- All three money features usable end-to-end.
+- Installable PWA with relative asset paths.
+- Memory Files stay current.
 
 ## Design direction
 
-Visual language: cyan primary, black secondary, grey tertiary. Body text is at least 18px with 4.5:1 contrast on black, following [WCAG 2](https://www.w3.org/WAI/standards-guidelines/wcag/). Trip Budgets include a cash-on-hand planner for weeks, months, or years, plus vacation/trip planning against a start and end date.
+Visual language: **brown** (wood / urushi), **black** (lacquer), **red** (shu). Body text is at least 18px with 4.5:1 contrast on the lacquer ground, following [WCAG 2.0](https://www.w3.org/WAI/standards-guidelines/wcag/). Compartments follow bento-grid rhythm: one job per cell, generous gutters, stacked on phones.
 
-## Assumptions (locked for v1)
+## Assumptions (locked)
 
-- Single profile, currency display USD (amounts stored as numbers).
-- Dexie.js is the IndexedDB wrapper (LocalForage optional later for simple KV prefs only).
+- Single profile; USD display.
+- Dexie database name stays `FinanceTrackerDB` so existing on-device data is not orphaned.
 - Tests live under `tests/` (Vitest).
-- No push unless explicitly requested. The repo was initialized 2026-10-27; work lands as parallel (sibling) branch commits merged into `main`.
-- Launcher defaults to Brave's `Default` ("Browsing") profile; override in `.finance-tracker.local`.
+- Context URLs live in `docs/context-references.md`.

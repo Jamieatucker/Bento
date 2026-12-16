@@ -6,7 +6,7 @@ export type FeatureId =
   | 'import'
 
 export const FEATURES: { id: FeatureId; label: string }[] = [
-  { id: 'dashboard', label: 'Command' },
+  { id: 'dashboard', label: 'Digest' },
   { id: 'subscriptions', label: 'Subscriptions' },
   { id: 'budgets', label: 'Trip Budgets' },
   { id: 'transactions', label: 'Transactions' },
@@ -21,7 +21,7 @@ interface NavTabsProps {
 export function NavTabs({ active, onChange }: NavTabsProps) {
   return (
     <nav
-      className="flex flex-wrap gap-1 border-2 border-cyan/40 bg-void p-1 shadow-hud"
+      className="flex flex-wrap gap-2 rounded-2xl border-2 border-wood/40 bg-void p-2 shadow-bento"
       aria-label="Primary"
     >
       {FEATURES.map((f) => {
@@ -32,13 +32,13 @@ export function NavTabs({ active, onChange }: NavTabsProps) {
             type="button"
             onClick={() => onChange(f.id)}
             aria-current={isActive ? 'page' : undefined}
-            className={`min-h-11 min-w-0 flex-1 px-2 py-2 text-center font-body text-base font-semibold leading-tight sm:px-3 sm:text-lg ${
+            className={`min-h-11 min-w-[7.25rem] flex-1 rounded-xl px-2 py-2 text-center font-body text-base font-semibold leading-tight sm:min-w-0 sm:px-3 sm:text-lg ${
               isActive
-                ? 'bg-cyan/15 text-cyan shadow-[inset_0_-3px_0_0_var(--ft-cyan)]'
+                ? 'bg-shu/15 text-shu shadow-[inset_0_-3px_0_0_var(--bento-shu)]'
                 : 'text-mute hover:bg-white/5 hover:text-ink'
             }`}
           >
-            <span className="block whitespace-normal break-words">{f.label}</span>
+            <span className="block whitespace-nowrap">{f.label}</span>
           </button>
         )
       })}

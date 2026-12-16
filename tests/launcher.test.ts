@@ -31,10 +31,10 @@ describe('local launchers', () => {
       true,
     )
     const favicon = readFileSync(path.join(root, 'public', 'favicon.svg'), 'utf8')
-    expect(favicon).toContain('#00E5FF')
-    expect(favicon).toContain('#000000')
-    expect(favicon).toContain('#C8CCD2')
-    expect(favicon).not.toMatch(/#ff2bd6|#7CFF6B|#050814/i)
+    expect(favicon).toContain('#120C0A')
+    expect(favicon).toContain('#8B5A3C')
+    expect(favicon).toContain('#FF8A7A')
+    expect(favicon).not.toMatch(/#00E5FF|#ff2bd6|#7CFF6B|#050814/i)
     expect(statSync(appLauncher).mode & 0o111).not.toBe(0)
     expect(statSync(command).mode & 0o111).not.toBe(0)
 

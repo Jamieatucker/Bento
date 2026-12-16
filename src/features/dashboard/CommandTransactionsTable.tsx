@@ -7,16 +7,16 @@ interface CommandTransactionsTableProps {
   subscriptions: Subscription[]
 }
 
-/** Read-only ledger for the Command tab. Editing stays on the Transactions tab. */
+/** Read-only ledger for the Digest tab. Editing stays on the Transactions tab. */
 export function CommandTransactionsTable({
   transactions,
   categories,
   subscriptions,
 }: CommandTransactionsTableProps) {
   return (
-    <div className="overflow-x-auto border-2 border-cyan/30">
+    <div className="overflow-x-auto border-2 border-shu/30">
       <table className="w-full min-w-[36rem] text-left font-body text-lg">
-        <thead className="bg-cyan/10 text-cyan">
+        <thead className="bg-shu/10 text-shu">
           <tr>
             <th className="px-3 py-3 font-semibold" scope="col">
               Date
@@ -50,13 +50,13 @@ export function CommandTransactionsTable({
               const cat = categories.find((c) => c.id === t.categoryId)
               const sub = subscriptions.find((s) => s.id === t.subscriptionId)
               return (
-                <tr key={t.id} className="border-t border-cyan/20 text-ink">
+                <tr key={t.id} className="border-t border-shu/20 text-ink">
                   <td className="whitespace-nowrap px-3 py-3 text-mute">{t.date}</td>
                   <td className="px-3 py-3">{t.description}</td>
                   <td className="px-3 py-3 capitalize">{t.type}</td>
                   <td
                     className={`whitespace-nowrap px-3 py-3 tabular-nums ${
-                      t.type === 'income' ? 'text-cyan' : 'text-ink'
+                      t.type === 'income' ? 'text-shu' : 'text-ink'
                     }`}
                   >
                     {t.type === 'income' ? '+' : '−'}

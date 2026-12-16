@@ -15,7 +15,7 @@ flowchart TB
     Bud[Trip Budgets]
     Txn[Transactions]
     Imp[Settings: import + JSON snapshot]
-    Dash[Command: Your Money + pie / bars / table]
+    Dash[Digest: Your Money + pie / bars / table]
   end
 
   subgraph Hooks["Shared Hooks"]

@@ -54,7 +54,7 @@ export function BarChart({ bars }: BarChartProps) {
                 textAnchor="end"
                 fill={THEME.ink}
                 fontSize={16}
-                fontFamily="Rajdhani, sans-serif"
+                fontFamily="Zen Kaku Gothic New, sans-serif"
               >
                 {b.name}
               </text>
@@ -64,7 +64,7 @@ export function BarChart({ bars }: BarChartProps) {
                 textAnchor="end"
                 fill={THEME.grey}
                 fontSize={14}
-                fontFamily="Rajdhani, sans-serif"
+                fontFamily="Zen Kaku Gothic New, sans-serif"
               >
                 {formatMoney(b.spent)} / {formatMoney(b.limit)}
               </text>
@@ -82,7 +82,7 @@ export function BarChart({ bars }: BarChartProps) {
                 y={top}
                 width={Math.max(b.spent > 0 ? 2 : 0, x(Math.min(b.spent, max)))}
                 height={h}
-                fill={b.over ? THEME.danger : THEME.cyan}
+                fill={b.over ? THEME.danger : THEME.shu}
               />
             </g>
           )

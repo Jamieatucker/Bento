@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
     })
   })
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('FINANCE')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Bento')
 })
 
 test('plans a trip timeline and in-range transactions fill the progress bar', async ({ page }) => {

@@ -112,8 +112,8 @@ export function CashPlanPanel({ budgets, monthlySubscriptionBurn }: CashPlanPane
             data-testid="allowance-breakdown"
             className="border-2 border-grey/50 bg-void px-4 py-3 font-body text-lg text-ink"
           >
-            <span className="block text-base font-semibold text-cyan">Allowance Breakdown</span>
-            {formatMoney(allowance.primary.amount)} each {allowance.primary.unit}
+            <span className="block text-base font-semibold text-shu">Allowance Breakdown</span>
+            {formatMoney(allowance.primary.amount)} available each {allowance.primary.unit}
             <span className="block text-base text-mute">
               {allowance.secondary
                 .map((line) => `${formatMoney(line.amount)} per ${line.unit}`)
@@ -121,20 +121,20 @@ export function CashPlanPanel({ budgets, monthlySubscriptionBurn }: CashPlanPane
             </span>
           </p>
           <p className="border-2 border-grey/50 bg-void px-4 py-3 font-body text-lg text-ink">
-            <span className="block text-base font-semibold text-cyan">Already planned</span>
+            <span className="block text-base font-semibold text-shu">Already planned</span>
             Trip timelines {formatMoney(plan.envelopeCommit)} · subscriptions{' '}
             {formatMoney(plan.subscriptionCommit)}
           </p>
           <div
             data-testid="spendable-summary"
             className={`border-2 bg-void px-4 py-3 font-body text-lg text-ink sm:col-span-2 ${
-              warning ? 'border-danger' : 'border-cyan/40'
+              warning ? 'border-danger' : 'border-shu/40'
             }`}
           >
-            <p className="text-base font-semibold text-cyan">
+            <p className="text-base font-semibold text-shu">
               Spendable over {horizonCount} {unitLabel}
             </p>
-            <p>{formatMoney(plan.remaining)} after trip timelines and subscriptions</p>
+            <p>{formatMoney(plan.remaining)} leftover after expenses</p>
             {warning ? <p className="mt-1 text-danger">{warning}</p> : null}
           </div>
         </div>

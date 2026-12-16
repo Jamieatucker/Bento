@@ -18,7 +18,7 @@ export function OfflineBadge() {
 
   return (
     <span
-      className="inline-flex min-h-11 items-center gap-2 rounded-sm border-2 border-cyan/50 px-3 py-1.5 font-body text-base font-semibold text-cyan"
+      className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-wood/50 px-3 py-1.5 font-body text-base font-semibold text-shu"
       role="status"
       title={
         online
@@ -27,7 +27,7 @@ export function OfflineBadge() {
       }
     >
       <span
-        className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-cyan' : 'bg-grey animate-pulse'}`}
+        className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-shu' : 'bg-grey animate-pulse'}`}
         aria-hidden
       />
       {online ? 'Online · local database' : 'offline · local db'}

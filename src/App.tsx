@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react'
+import { BrandMark } from './components/atoms/BrandMark'
 import { NavTabs, type FeatureId } from './components/NavTabs'
 import { OfflineBadge } from './components/OfflineBadge'
+import { NotificationPermissionBanner } from './components/organisms/NotificationPermissionBanner'
+import { PwaInstallBanner } from './components/organisms/PwaInstallBanner'
+import { PwaUpdateToast } from './components/organisms/PwaUpdateToast'
 import { bootstrapDb, purgeExpiredTripsSafely } from './db/repositories'
 import { Dashboard } from './features/dashboard/Dashboard'
 import { BudgetsPage } from './features/budgets'
 import { ImportPage } from './features/import'
 import { SubscriptionsPage } from './features/subscriptions'
 import { TransactionsPage } from './features/transactions'
+import { useBillDueNotifications } from './hooks/useBillDueNotifications'
+import { useSubscriptions } from './hooks/useFinanceLive'
+import { notifyDueBills } from './lib/billNotifications'
 
 const VALID: FeatureId[] = [
   'dashboard',
@@ -26,6 +33,8 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [bootError, setBootError] = useState<string | null>(null)
   const [feature, setFeature] = useState<FeatureId>(readHash)
+  const subscriptions = useSubscriptions()
+  useBillDueNotifications(ready && !bootError)
 
   useEffect(() => {
     void bootstrapDb()
@@ -56,23 +65,22 @@ export default function App() {
   }
 
   return (
-    <div className="ft-app min-h-dvh">
-      <a href="#main" className="ft-skip">
+    <div className="bento-app">
+      <a href="#main" className="bento-skip">
         Skip to content
       </a>
-      <div className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col px-4 pb-10 pt-5 sm:px-6 sm:pt-7">
+      <div className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col px-[var(--space-shell)] pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
         <header className="mb-5 flex flex-col gap-3 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-body text-base font-semibold tracking-wide text-mute">
-              Local-first · stays on this device
-            </p>
-            <h1 className="font-display text-3xl font-bold tracking-wide text-cyan sm:text-4xl">
-              FINANCE<span className="text-ink">TRACKER</span>
-            </h1>
-          </div>
+          <BrandMark />
           <OfflineBadge />
         </header>
 
+        <PwaInstallBanner />
+        <NotificationPermissionBanner
+          onGranted={() => {
+            void notifyDueBills(subscriptions)
+          }}
+        />
         <NavTabs active={feature} onChange={navigate} />
 
         <main id="main" className="mt-5 flex-1 sm:mt-7" tabIndex={-1}>
@@ -93,10 +101,11 @@ export default function App() {
           )}
         </main>
 
-        <footer className="mt-8 border-t-2 border-cyan/20 pt-4 font-body text-base text-mute">
-          Zero servers · Dexie / IndexedDB · Modular features under src/features
+        <footer className="mt-8 border-t-2 border-wood/30 pt-4 font-body text-base text-mute">
+          Packed on this device · IndexedDB · compartments for subscriptions, trips, and the ledger
         </footer>
       </div>
+      <PwaUpdateToast />
     </div>
   )
 }

@@ -1,6 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="8" fill="#000000"/>
-  <path d="M12 40 L32 12 L52 40 Z" stroke="#00E5FF" stroke-width="3" fill="none"/>
-  <circle cx="32" cy="36" r="6" fill="#C8CCD2"/>
-  <path d="M20 48 H44" stroke="#00E5FF" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="Japanese bento box">
+  <rect width="128" height="128" rx="24" fill="#120C0A"/>
+  <!-- Lacquered jubako: rounded wood rim and inset well, viewed from above. -->
+  <rect x="14" y="18" width="100" height="92" rx="12" fill="#8B5A3C"/>
+  <rect x="18" y="22" width="92" height="84" rx="9" fill="#3A2418"/>
+  <rect x="22" y="26" width="84" height="76" rx="7" fill="#241812"/>
+  <!-- Large rice compartment -->
+  <rect x="26" y="30" width="42" height="44" rx="4" fill="#C4A484"/>
+  <ellipse cx="47" cy="52" rx="16" ry="14" fill="#F7F0E8"/>
+  <ellipse cx="42" cy="48" rx="5" ry="3.5" fill="#E8D9C8"/>
+  <ellipse cx="52" cy="56" rx="6" ry="4" fill="#EFE4D6"/>
+  <!-- Grilled fish / protein compartment -->
+  <rect x="72" y="30" width="30" height="20" rx="4" fill="#C44536"/>
+  <ellipse cx="87" cy="40" rx="10" ry="6" fill="#FF8A7A"/>
+  <path d="M78 40c4-3 14-3 18 0" stroke="#C44536" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Pickled vegetables -->
+  <rect x="72" y="54" width="30" height="20" rx="4" fill="#8B5A3C"/>
+  <circle cx="80" cy="64" r="4" fill="#C44536"/>
+  <circle cx="90" cy="62" r="3.5" fill="#FF8A7A"/>
+  <circle cx="86" cy="69" r="3" fill="#C4A484"/>
+  <!-- Tamagoyaki / side tray -->
+  <rect x="26" y="78" width="76" height="20" rx="4" fill="#FF8A7A"/>
+  <rect x="30" y="82" width="20" height="12" rx="2" fill="#C44536"/>
+  <rect x="54" y="82" width="20" height="12" rx="2" fill="#C4A484"/>
+  <rect x="78" y="82" width="20" height="12" rx="2" fill="#8B5A3C"/>
+  <!-- Chopsticks resting on the rim -->
+  <rect x="108" y="28" width="3.2" height="72" rx="1.6" transform="rotate(12 108 28)" fill="#C4A484"/>
+  <rect x="114" y="30" width="3.2" height="72" rx="1.6" transform="rotate(12 114 30)" fill="#F7F0E8"/>
 </svg>

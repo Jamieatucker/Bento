@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
     })
   })
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('FINANCE')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Bento')
 })
 
 test('imports a spreadsheet with column overrides and category mapping', async ({ page }) => {
@@ -91,7 +91,7 @@ test('imported data and the app shell survive going offline', async ({ page, con
   await context.setOffline(true)
   await page.reload()
 
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('FINANCE')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Bento')
   await expect(page.getByText('offline · local db')).toBeVisible()
 
   await gotoTab(page, 'Transactions')

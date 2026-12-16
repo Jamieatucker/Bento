@@ -8,7 +8,7 @@ Six fixes shipped together. Diagram: `diagrams/trip-money-fixes.md`.
 2. **Trips stay through the retention window.** Default is two days after the end date (Settings can change it). A finished trip then sits in Removed trips for 30 days. The launcher opens the profile that already has the data.
 3. **Planned Expenses fill the trip bar.** Trip spend = planned amounts not marked Already logged, plus expense transactions inside the trip. A blank Trip limit uses the trip's "Money I have", then the planned total.
 4. **"Planned trip spend" is now "Planned Expenses".**
-5. **Your Money lives on Command**, right under the summary tiles.
+5. **Your Money lives on Digest**, right under the summary tiles.
 6. **Simpler Your Money summary.** "Allowance Breakdown" leads with the selected period unit (each week / month / year), then per day and the other units. "Spendable" and "Status" are one box; the overcommitted warning appears under the total only when spending exceeds cash.
 
 ## How it was implemented
@@ -19,7 +19,7 @@ Six fixes shipped together. Diagram: `diagrams/trip-money-fixes.md`.
 | Profile | `finance-tracker` scans Brave, Chrome, and Edge for a `localhost:5173` database with trip records. A profile set in config or the environment wins. |
 | Retention | Settings stores the day count (default 2). `purgeExpired` uses the `endDate` index and moves finished trips into `removedTrips` for 30 days. |
 | Durable storage | `src/lib/storagePersist.ts` calls `navigator.storage.persist()` at bootstrap. |
-| Trip spend | `tripSpend` in `src/lib/budgetSpend.ts`, used by Trip Budgets and the Command bar chart. `resolveTripLimit` in `src/lib/tripPlan.ts`. |
+| Trip spend | `tripSpend` in `src/lib/budgetSpend.ts`, used by Trip Budgets and the Digest bar chart. `resolveTripLimit` in `src/lib/tripPlan.ts`. |
 | Your Money | `src/features/dashboard/CashPlanPanel.tsx`; `allowanceBreakdown`, `overcommitMessage`, `perYear` in `src/lib/cashPlan.ts`. |
 
 ## How to edit

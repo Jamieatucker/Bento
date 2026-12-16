@@ -1,0 +1,43 @@
+{
+  "capturedAt": "2026-12-16T10:26:02.435Z",
+  "stories": [
+    {
+      "url": "http://localhost:6007/iframe.html?id=atoms-brandmark--default&viewMode=story",
+      "path": "src/components/atoms/visual_tests/brand-mark-default.png",
+      "ok": true,
+      "snippet": "Local-first · stays on this device\n\nBento"
+    },
+    {
+      "url": "http://localhost:6007/iframe.html?id=molecules-bentocell--default&viewMode=story",
+      "path": "src/components/molecules/visual_tests/bento-cell-default.png",
+      "ok": true,
+      "snippet": "Subscriptions\n\nRecurring charges packed in one compartment.\n\nNetflix · $15.49 monthly"
+    },
+    {
+      "url": "http://localhost:6007/iframe.html?id=molecules-bentocell--with-actions&viewMode=story",
+      "path": "src/components/molecules/visual_tests/bento-cell-with-actions.png",
+      "ok": true,
+      "snippet": "Subscriptions\n\nRecurring charges packed in one compartment.\n\nOpen tab\n\nNetflix · $15.49 monthly"
+    },
+    {
+      "url": "http://localhost:6007/iframe.html?id=organisms-navtabs--command-active&viewMode=story",
+      "path": "src/components/visual_tests/nav-tabs-command.png",
+      "ok": true,
+      "snippet": "Command\nSubscriptions\nTrip Budgets\nTransactions\nSettings"
+    },
+    {
+      "url": "http://localhost:6007/iframe.html?id=organisms-navtabs--settings-active&viewMode=story",
+      "path": "src/components/visual_tests/nav-tabs-settings.png",
+      "ok": true,
+      "snippet": "Command\nSubscriptions\nTrip Budgets\nTransactions\nSettings"
+    }
+  ],
+  "phoneLabels": [
+    "Command",
+    "Subscriptions",
+    "Trip Budgets",
+    "Transactions",
+    "Settings"
+  ],
+  "overflow": false
+}

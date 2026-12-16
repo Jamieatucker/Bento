@@ -84,7 +84,7 @@ export function SubscriptionsPage() {
         title="Subscription spend"
         subtitle="Active prices as a monthly-equivalent pie so mixed cadences compare fairly."
         actions={
-          <p className="font-body text-lg text-cyan">
+          <p className="font-body text-lg text-shu">
             About {formatMoney(burn)}
             <span className="text-mute"> per month</span>
           </p>
@@ -211,7 +211,7 @@ export function SubscriptionsPage() {
       </HudPanel>
 
       <HudPanel title="Your subscriptions" subtitle="Recurring charges tracked on this device — no bank login required.">
-        <ul className="divide-y divide-cyan/20 border-2 border-cyan/30">
+        <ul className="divide-y divide-wood/20 border-2 border-shu/30">
           {subscriptions.length === 0 ? (
             <li className="px-4 py-6 text-center font-body text-lg text-mute">
               No subscriptions yet. Add your first recurring charge above.
@@ -228,7 +228,7 @@ export function SubscriptionsPage() {
                   <div>
                     <p className="font-display text-xl text-ink">
                       {s.name}
-                      {isEditing ? <span className="ml-2 font-body text-base text-cyan">editing</span> : null}
+                      {isEditing ? <span className="ml-2 font-body text-base text-shu">editing</span> : null}
                     </p>
                     <p className="font-body text-lg text-mute">
                       {formatMoney(s.amount)} · {s.cadence}

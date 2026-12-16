@@ -7,28 +7,23 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg'],
-      manifest: {
-        name: 'FinanceTracker',
-        short_name: 'FinTrack',
-        description: 'Offline cyberpunk finance tracker — subscriptions, budgets, transactions.',
-        theme_color: '#000000',
-        background_color: '#000000',
-        display: 'standalone',
-        start_url: './',
-        icons: [
-          {
-            src: 'favicon.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any maskable',
-          },
-        ],
-      },
+      registerType: 'prompt',
+      injectRegister: false,
+      filename: 'sw.js',
+      includeAssets: [
+        'favicon.svg',
+        'manifest.json',
+        'icon-192.png',
+        'icon-512.png',
+        'apple-touch-icon-180x180.png',
+        'icons/*.png',
+        'notification-sw.js',
+      ],
+      manifest: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest,json}'],
         navigateFallback: 'index.html',
+        importScripts: ['./notification-sw.js'],
       },
       devOptions: {
         enabled: false,

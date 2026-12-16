@@ -1,28 +1,13 @@
-@import '@fontsource/orbitron/500.css';
-@import '@fontsource/orbitron/700.css';
-@import '@fontsource/rajdhani/400.css';
-@import '@fontsource/rajdhani/600.css';
-@import '@fontsource/rajdhani/700.css';
-@import '@fontsource/share-tech-mono/400.css';
+@import '@fontsource/shippori-mincho/latin-500.css';
+@import '@fontsource/shippori-mincho/latin-700.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-400.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-500.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-700.css';
+@import './theme/tokens.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-:root {
-  /* Primary cyan, secondary black, tertiary grey — WCAG 2 AA on black. */
-  --ft-void: #000000;
-  --ft-panel: #141414;
-  --ft-cyan: #00e5ff;
-  --ft-cyan-dim: rgba(0, 229, 255, 0.45);
-  --ft-ink: #f2f4f6;
-  --ft-mute: #c8ccd2;
-  --ft-grey: #9aa0a8;
-  --ft-danger: #ff8a94;
-  --ft-glow: rgba(0, 229, 255, 0.28);
-  --ft-grid: rgba(0, 229, 255, 0.08);
-  color-scheme: dark;
-}
 
 *,
 *::before,
@@ -42,81 +27,90 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Zen Kaku Gothic New', ui-sans-serif, system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.55;
-  background: var(--ft-void);
-  color: var(--ft-ink);
+  background: var(--bento-lacquer);
+  color: var(--bento-ink);
   -webkit-font-smoothing: antialiased;
 }
 
-.ft-app {
+.bento-app {
+  min-height: 100dvh;
   background:
-    radial-gradient(ellipse 70% 40% at 90% 0%, rgba(0, 229, 255, 0.1), transparent 55%),
-    linear-gradient(180deg, #0a0a0a 0%, #000000 55%, #000000 100%);
+    radial-gradient(ellipse 70% 40% at 90% 0%, rgba(196, 69, 54, 0.16), transparent 55%),
+    linear-gradient(180deg, #1a100c 0%, var(--bento-lacquer) 55%, var(--bento-lacquer) 100%);
 }
 
-.ft-skip {
+.ft-skip,
+.bento-skip {
   position: absolute;
   left: 0.75rem;
-  top: 0.75rem;
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
   z-index: 60;
   transform: translateY(-160%);
   padding: 0.65rem 1rem;
-  border: 2px solid var(--ft-cyan);
-  background: var(--ft-black, var(--ft-void));
-  color: var(--ft-cyan);
-  font-family: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+  border: 2px solid var(--bento-shu);
+  background: var(--bento-lacquer);
+  color: var(--bento-shu);
+  font-family: 'Zen Kaku Gothic New', ui-sans-serif, system-ui, sans-serif;
   font-size: 1rem;
   font-weight: 700;
 }
 
-.ft-skip:focus {
+.ft-skip:focus,
+.bento-skip:focus {
   transform: translateY(0);
 }
 
 :focus-visible {
-  outline: 3px solid var(--ft-cyan);
+  outline: 3px solid var(--bento-shu);
   outline-offset: 3px;
 }
 
 @layer components {
-  .ft-btn {
+  .ft-btn,
+  .bento-btn {
     display: inline-flex;
-    min-height: 2.75rem;
-    min-width: 2.75rem;
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
     align-items: center;
     justify-content: center;
-    border-radius: 0.125rem;
+    border-radius: 0.5rem;
     border-width: 2px;
     padding: 0.6rem 1.1rem;
-    font-family: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Zen Kaku Gothic New', ui-sans-serif, system-ui, sans-serif;
     font-size: 1rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    transition: background-color 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+    letter-spacing: 0.02em;
+    touch-action: manipulation;
+    transition: background-color 150ms ease, box-shadow 150ms ease, border-color 150ms ease,
+      transform 150ms ease;
   }
 
-  .ft-btn-primary {
-    border-color: var(--ft-cyan);
-    background: rgba(0, 229, 255, 0.12);
-    color: var(--ft-cyan);
+  .ft-btn-primary,
+  .bento-btn-primary {
+    border-color: var(--bento-shu);
+    background: rgba(196, 69, 54, 0.22);
+    color: var(--bento-shu);
   }
 
-  .ft-btn-primary:hover {
-    background: rgba(0, 229, 255, 0.22);
-    box-shadow: 0 0 0 1px var(--ft-cyan-dim), 0 0 24px var(--ft-glow);
+  .ft-btn-primary:hover,
+  .bento-btn-primary:hover {
+    background: rgba(196, 69, 54, 0.34);
+    box-shadow: 0 0 0 1px var(--bento-line);
   }
 
-  .ft-btn-danger {
-    border-color: var(--ft-danger);
-    background: rgba(255, 138, 148, 0.1);
-    color: var(--ft-danger);
+  .ft-btn-danger,
+  .bento-btn-danger {
+    border-color: var(--bento-danger);
+    background: rgba(255, 154, 140, 0.1);
+    color: var(--bento-danger);
   }
 
-  .ft-btn-danger:hover {
-    background: rgba(255, 138, 148, 0.2);
+  .ft-btn-danger:hover,
+  .bento-btn-danger:hover {
+    background: rgba(255, 154, 140, 0.2);
   }
 }
 
@@ -124,5 +118,11 @@ body {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (hover: hover) {
+  .bento-lift:hover {
+    transform: translateY(-2px);
   }
 }

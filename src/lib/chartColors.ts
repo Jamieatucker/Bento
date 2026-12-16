@@ -1,19 +1,19 @@
 /**
- * Categorical pie fills. Theme cyan/grey interpolation looked like one slice;
- * these hues stay far apart while each still meets WCAG 2 1.4.11 (3:1)
- * against black and the panel. Labels in the legend cover 1.4.1 (not color-only).
+ * Categorical pie fills. Neighboring slices stay far apart while each
+ * still meets WCAG 2 1.4.11 (3:1) against lacquer and the panel.
+ * Legend labels cover 1.4.1 (not color-only).
  */
 export const CHART_PALETTE = [
-  '#00E5FF', // cyan (theme)
-  '#FFB020', // amber
-  '#8B9BFF', // periwinkle
-  '#3DDC97', // mint
-  '#FF6B8A', // coral
-  '#F4E04D', // yellow
-  '#C9A0FF', // orchid
-  '#FF8C42', // orange
-  '#FF9CEE', // pink
-  '#B6F25C', // lime
+  '#FF8A7A', // shu
+  '#E2C2A4', // wood
+  '#F0D48A', // gold
+  '#8FCB9B', // matcha
+  '#F2A65A', // persimmon
+  '#E07A5F', // clay
+  '#D4A5C8', // sakura
+  '#A8C5D4', // porcelain
+  '#C9B27A', // straw
+  '#FFB4A8', // light shu
 ] as const
 
 /** Distinct fill for pie slice `index` of `count` (count kept for call-site symmetry). */

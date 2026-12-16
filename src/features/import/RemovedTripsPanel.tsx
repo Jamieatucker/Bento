@@ -13,7 +13,7 @@ function downloadRemovedTrips(rows: ReturnType<typeof useRemovedTrips>): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `financetracker-removed-trips-${nowIso().slice(0, 10)}.json`
+  a.download = `bento-removed-trips-${nowIso().slice(0, 10)}.json`
   a.click()
   URL.revokeObjectURL(url)
 }
