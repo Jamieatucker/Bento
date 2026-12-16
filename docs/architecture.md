@@ -99,13 +99,13 @@ flowchart TD
   Tray --> Ledger[Transactions]
   Tray --> Settings[Settings]
   Digest --> Money[Your Money]
-  Digest --> Charts[Pie hover details / bars / table]
+  Digest --> Charts[Pie details + phone name chips / bars / table]
   App --> BackTop[Back to top]
 ```
 
 ## Current workflow
 
-**Shipped toward Bento:** relative-path PWA files, brown/black/red tokens, modular compartments, Japanese typography, safe-area padding. Finance CRUD, import, retention, and Your Money math stay as they were. Digest is the home tray. JSON backups download as `bento-backup-[date].json`. After the user grants notification permission, the client warns when a subscription bill is overdue or due within three days. Reminder snapshots live in `BentoNotifyDB`; the service worker can also read subscription rows from `FinanceTrackerDB`. The Digest subscription pie shows slice details on hover, tap, or focus. A Back to top control appears after the page scrolls. The SVG favicon is imported from `src/favicon.svg`.
+**Shipped toward Bento:** relative-path PWA files, brown/black/red tokens, modular compartments, Japanese typography, safe-area padding. Finance CRUD, import, retention, and Your Money math stay as they were. Digest is the home tray. JSON backups download as `bento-backup-[date].json`. After the user grants notification permission, the client warns when a subscription bill is overdue or due within three days. Reminder snapshots live in `BentoNotifyDB`; the service worker can also read subscription rows from `FinanceTrackerDB`. The Digest subscription pie shows slice details on hover, tap, or focus. Phones and coarse-pointer screens also get 44px name chips so users can browse every subscription without tapping a thin wedge. Chip rows move with arrow keys. The selected slice is remembered for the browser session when switching tabs. Pie slices, chips, and the details pane share `sliceCaption`. A Back to top control appears after the page scrolls. The SVG favicon is imported from `src/favicon.svg`.
 
 ## Extension points
 

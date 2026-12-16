@@ -63,6 +63,6 @@ npm run storybook
 ## Testing strategy
 
 - Pure finance logic stays in existing Vitest files.
-- New coverage: `tests/bentoTheme.test.ts`, `tests/pwaManifest.test.ts`, `tests/dueBillStore.test.ts`, `tests/subscriptionBurn.test.ts`, `e2e/digest-chart.spec.ts`.
+- New coverage: `tests/bentoTheme.test.ts`, `tests/pwaManifest.test.ts`, `tests/dueBillStore.test.ts`, `tests/subscriptionBurn.test.ts`, `tests/compactChartPicker.test.ts`, `tests/chartSlice.test.ts`, `tests/pieSelection.test.ts`, `e2e/digest-chart.spec.ts`.
 - Contrast still locked by `tests/contrast.test.ts` and `tests/chartColors.test.ts`.
 - Storybook stories live beside UI components; screenshots go in each component’s `visual_tests/` folder.

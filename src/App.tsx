@@ -70,7 +70,7 @@ export default function App() {
       <a href="#main" className="bento-skip">
         Skip to content
       </a>
-      <div className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col px-[var(--space-shell)] pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+      <div className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col px-[var(--space-shell)] pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] pt-[max(1.25rem,env(safe-area-inset-top))]">
         <header className="mb-5 flex flex-col gap-3 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
           <BrandMark />
           <OfflineBadge />

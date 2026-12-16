@@ -222,6 +222,7 @@ export function BudgetsPage() {
               title="Planned Expenses"
               emptyMessage="Enter planned amounts for rideshare, food, events, and the rest to see the pie."
               totalLabel={`Planned ${formatMoney(planned)}`}
+              persistKey="budget-plan-draft"
             />
             <ProgressBar
               spent={vsCash.planned}
@@ -339,6 +340,7 @@ export function BudgetsPage() {
                       slices={plannedSlices(b.plannedItems)}
                       title={`${b.name} Planned Expenses`}
                       totalLabel={`Planned ${formatMoney(plannedTotal(b.plannedItems))}`}
+                      persistKey={`budget-plan-${b.id}`}
                     />
                   </div>
                 ) : null}

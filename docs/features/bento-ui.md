@@ -8,7 +8,7 @@ The UI is a Japanese bento tray: brown wood, lacquer black, and shu red. Each mo
 
 ## How it was implemented
 
-Tokens live in `src/theme/tokens.css`. Type uses Shippori Mincho and Zen Kaku Gothic New. `BentoGrid` stacks cells on phones and uses a 12-column tray from tablet width. Feature pages still wrap content in `HudPanel`, which now re-exports `BentoCell`. Charts keep D3 layout; fills use the shu-led categorical palette. Subscription pie details appear on hover, tap, or keyboard focus. After scrolling, a Back to top button returns to the header.
+Tokens live in `src/theme/tokens.css`. Type uses Shippori Mincho and Zen Kaku Gothic New. `BentoGrid` stacks cells on phones and uses a 12-column tray from tablet width. Feature pages still wrap content in `HudPanel`, which now re-exports `BentoCell`. Charts keep D3 layout; fills use the shu-led categorical palette. Subscription pie details appear on hover, tap, or keyboard focus. Phones and coarse-pointer screens also show a horizontal row of 44px name chips so every subscription is easy to browse. Arrow keys move along that row. The selected slice is restored after switching tabs in the same session. After scrolling, a Back to top button returns to the header.
 
 ## How to edit
 

@@ -76,7 +76,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       <BentoSpan span="half">
         <BentoCell
           title="Active subscriptions"
-          subtitle="Each slice is the monthly equivalent of that charge. Hover, tap, or focus a slice for details."
+          subtitle="Each slice is the monthly equivalent of that charge. Hover a slice on a computer, or swipe the names on a phone."
           actions={
             <button type="button" className="ft-btn border-2 border-grey text-ink" onClick={() => onNavigate('subscriptions')}>
               Open tab
@@ -87,6 +87,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             slices={slices}
             title="Active subscription spend"
             emptyMessage="No active subscriptions with a price yet. Add one on the Subscriptions tab."
+            persistKey="digest-subscriptions"
           />
         </BentoCell>
       </BentoSpan>

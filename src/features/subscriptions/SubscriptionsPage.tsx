@@ -94,6 +94,7 @@ export function SubscriptionsPage() {
           slices={slices}
           title="Active subscription spend"
           totalLabel={`Total ${formatMoney(burn)} / month`}
+          persistKey="subscriptions-spend"
         />
       </HudPanel>
 

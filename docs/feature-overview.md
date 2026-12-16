@@ -5,7 +5,7 @@ Offline PWA for **subscriptions**, **trip budgets**, and **transactions**, plus 
 ## What it does
 
 - Track subscriptions, trip timelines, and the ledger as before.
-- Digest tray: Your Money, subscription pie with hover/tap details, trip bars, transactions table, and a Back to top button.
+- Digest tray: Your Money, subscription pie with hover details on web and swipeable 44px name chips on phones, trip bars, transactions table, and a Back to top button. The selected pie slice is remembered for the session.
 - Settings: CSV/TSV/XLSX import and JSON snapshot (`bento-backup-[date].json`).
 - Optional phone notifications when a subscription bill is soon due.
 - Installable PWA with relative paths for GitHub Pages subfolders.
