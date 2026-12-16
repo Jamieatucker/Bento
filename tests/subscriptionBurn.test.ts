@@ -3,7 +3,9 @@ import type { Subscription } from '../src/db/types'
 import {
   monthlyEquivalent,
   monthlySubscriptionBurn,
+  subscriptionChartSlices,
   subscriptionPieSlices,
+  subscriptionSliceDetail,
 } from '../src/lib/subscriptionBurn'
 
 function sub(partial: Partial<Subscription> & Pick<Subscription, 'id' | 'name' | 'amount' | 'cadence'>): Subscription {
@@ -39,6 +41,25 @@ describe('subscriptionPieSlices', () => {
     expect(slices[0].value).toBeCloseTo((10 * 52) / 12)
     expect(slices[1].value).toBe(10)
     expect(slices[1].billed).toBe(120)
+  })
+})
+
+describe('subscriptionSliceDetail', () => {
+  it('does not repeat the monthly amount when the bill is already monthly', () => {
+    const [slice] = subscriptionPieSlices([
+      sub({ id: 'rent', name: 'Rent', amount: 138.04, cadence: 'monthly' }),
+    ])
+    expect(subscriptionSliceDetail(slice!)).toBe('$138.04 / month')
+    expect(subscriptionChartSlices([
+      sub({ id: 'rent', name: 'Rent', amount: 138.04, cadence: 'monthly' }),
+    ])[0]?.detail).toBe('$138.04 / month')
+  })
+
+  it('keeps the billed cadence when it differs from the monthly equivalent', () => {
+    const [slice] = subscriptionPieSlices([
+      sub({ id: 'annual', name: 'Cloud', amount: 120, cadence: 'annually' }),
+    ])
+    expect(subscriptionSliceDetail(slice!)).toBe('$10.00 / month · billed $120.00 annually')
   })
 })
 

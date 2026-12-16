@@ -10,7 +10,7 @@ function read(rel: string): string {
 
 describe('Bento logo and app icons', () => {
   it('draws an original compartmented bento in the theme colors', () => {
-    const svg = read('public/favicon.svg')
+    const svg = read('src/favicon.svg')
     expect(svg).toContain('#120C0A')
     expect(svg).toContain('#8B5A3C')
     expect(svg).toContain('#C4A484')
@@ -24,8 +24,12 @@ describe('Bento logo and app icons', () => {
 
   it('uses the bento mark in the in-app header', () => {
     const mark = read('src/components/atoms/BrandMark.tsx')
-    expect(mark).toContain('favicon.svg')
+    expect(mark).toContain('../../favicon.svg')
     expect(mark).toContain('Bento')
+    const readme = read('README.md')
+    expect(readme).toContain('public/icon-512.png')
+    expect(readme).toContain('align="center"')
+    expect(readme).toContain('width="256"')
   })
 
   it('ships PNG app icons for install and Apple home screen', () => {

@@ -43,6 +43,9 @@ Inspiration: modular trackers such as [Fina Money](https://www.fina.money/blog/b
 | B6 | Core logic unchanged | Add subscriptions, transactions, and holiday/trip timelines as before |
 | B7 | Accessibility | WCAG 2.0: labels, contrast, keyboard, skip link |
 | B8 | Storybook + unit tests | Stories for UI; at least one unit test per new feature; tests in `tests/` |
+| B9 | Digest subscription details | Monthly slices do not repeat billed copy; pie details appear on hover, tap, or focus |
+| B10 | Back to top | After a long scroll, a 44px control returns to the top on web and phones |
+| B11 | Favicon source | SVG favicon lives in `src/` and still loads in the tab and header |
 
 Earlier finance requirements (launcher, trip retention, Planned Expenses, Your Money) remain in force. See the 2026-10-27 batch in git history and `docs/trip-money-fixes-overview.md`.
 

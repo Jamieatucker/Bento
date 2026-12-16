@@ -27,11 +27,13 @@ test('Digest tab, Your Money copy, bento logo, and bento-backup filename', async
   await expect(page.getByTestId('allowance-breakdown')).toContainText('$700.00 available each week')
   await expect(page.getByTestId('spendable-summary')).toContainText('$700.00 leftover after expenses')
 
-  const headerIcon = page.locator('header img[src*="favicon.svg"]')
+  const headerIcon = page.locator('header img')
   await expect(headerIcon).toBeVisible()
-  await expect(headerIcon).toHaveAttribute('src', /favicon\.svg/)
+  await expect(headerIcon).toHaveAttribute('width', '44')
 
-  const favicon = await page.request.get('/favicon.svg')
+  const faviconHref = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href')
+  expect(faviconHref).toBeTruthy()
+  const favicon = await page.request.get(faviconHref!)
   expect(favicon.ok()).toBe(true)
   const svg = await favicon.text()
   expect(svg).toContain('Japanese bento box')

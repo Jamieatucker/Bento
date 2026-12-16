@@ -44,11 +44,18 @@ export function subscriptionPieSlices(subscriptions: Subscription[]): PieSlice[]
     .sort((a, b) => b.value - a.value)
 }
 
+/** Monthly equivalent, plus the billed cadence only when that amount is different. */
+export function subscriptionSliceDetail(slice: PieSlice): string {
+  const monthly = `${formatMoney(slice.value)} / month`
+  if (slice.cadence === 'monthly' || slice.value === slice.billed) return monthly
+  return `${monthly} · billed ${formatMoney(slice.billed)} ${slice.cadence}`
+}
+
 export function subscriptionChartSlices(subscriptions: Subscription[]): ChartSlice[] {
   return subscriptionPieSlices(subscriptions).map((s) => ({
     id: s.id,
     label: s.label,
     value: s.value,
-    detail: `${formatMoney(s.value)} / month · billed ${formatMoney(s.billed)} ${s.cadence}`,
+    detail: subscriptionSliceDetail(s),
   }))
 }

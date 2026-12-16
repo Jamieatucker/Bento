@@ -1,4 +1,9 @@
 import type { Subscription } from '../db/types'
+import {
+  loadSentBillDays,
+  rememberSentBills,
+  saveDueBillSnapshot,
+} from './dueBillStore'
 import { formatMoney } from './money'
 import { todayIsoDate } from './id'
 import {
@@ -9,9 +14,8 @@ import {
 
 export const NOTIFY_DISMISS_KEY = 'bento.notify.dismissed'
 export const NOTIFY_SENT_KEY = 'bento.notify.sent'
-const DUE_CACHE = 'bento-due-bills-v1'
-const DUE_SNAPSHOT = './due-bills.json'
 const PERIODIC_TAG = 'bento-bills-due'
+const SYNC_TAG = 'bento-bills-due'
 
 export interface DueBillSnapshotItem {
   id: string
@@ -24,7 +28,11 @@ interface PeriodicSyncManager {
   register: (tag: string, options?: { minInterval?: number }) => Promise<void>
 }
 
-function sentMap(): Record<string, string> {
+interface SyncManager {
+  register: (tag: string) => Promise<void>
+}
+
+function legacySentMap(): Record<string, string> {
   try {
     const raw = localStorage.getItem(NOTIFY_SENT_KEY)
     if (!raw) return {}
@@ -36,8 +44,15 @@ function sentMap(): Record<string, string> {
   }
 }
 
-function rememberSent(ids: string[], today: string): void {
-  const next = sentMap()
+async function sentMap(): Promise<Record<string, string>> {
+  const stored = await loadSentBillDays()
+  if (Object.keys(stored).length > 0) return stored
+  return legacySentMap()
+}
+
+async function rememberSent(ids: string[], today: string): Promise<void> {
+  await rememberSentBills(ids, today)
+  const next = { ...legacySentMap() }
   for (const id of ids) next[id] = today
   try {
     localStorage.setItem(NOTIFY_SENT_KEY, JSON.stringify(next))
@@ -83,21 +98,16 @@ function snapshotItems(alerts: BillDueAlert[]): DueBillSnapshotItem[] {
   }))
 }
 
-/** Service workers cannot read localStorage; Cache holds the due-bill snapshot for background checks. */
+/** IndexedDB holds the due-bill snapshot so a cache clear cannot hide upcoming reminders. */
 export async function persistDueBillSnapshot(
   subscriptions: readonly Subscription[],
   today: string = todayIsoDate(),
 ): Promise<void> {
-  if (typeof caches === 'undefined') return
-  const payload = {
+  await saveDueBillSnapshot({
     today,
+    permission: notificationPermission(),
     bills: snapshotItems(subscriptionsDueSoon(subscriptions, today)),
-  }
-  const cache = await caches.open(DUE_CACHE)
-  await cache.put(
-    new Request(DUE_SNAPSHOT),
-    new Response(JSON.stringify(payload), { headers: { 'Content-Type': 'application/json' } }),
-  )
+  })
 }
 
 async function registrationOrNull(): Promise<ServiceWorkerRegistration | null> {
@@ -128,22 +138,32 @@ async function showBillNotification(alert: BillDueAlert): Promise<void> {
   }
 }
 
-async function registerPeriodicBillSync(): Promise<void> {
+async function registerBillWakeups(): Promise<void> {
   const registration = await registrationOrNull()
   if (!registration) return
   const periodic = (registration as ServiceWorkerRegistration & { periodicSync?: PeriodicSyncManager })
     .periodicSync
-  if (!periodic) return
-  try {
-    await periodic.register(PERIODIC_TAG, { minInterval: 12 * 60 * 60 * 1000 })
-  } catch {
-    /* Chromium may deny periodic sync until the PWA is installed */
+  if (periodic) {
+    try {
+      await periodic.register(PERIODIC_TAG, { minInterval: 12 * 60 * 60 * 1000 })
+    } catch {
+      /* Chromium may deny periodic sync until the PWA is installed */
+    }
+  }
+  const sync = (registration as ServiceWorkerRegistration & { sync?: SyncManager }).sync
+  if (sync) {
+    try {
+      await sync.register(SYNC_TAG)
+    } catch {
+      /* Background Sync is Chromium-only and may be denied */
+    }
   }
 }
 
 /**
  * When permission is granted, show one local notification per due bill per calendar day.
- * A client-only PWA cannot run a push server; this is the on-device reminder path.
+ * Closed-app iOS delivery still needs a push server; this client stores durable IndexedDB
+ * snapshots so Chromium wakeups and later visits can remind without a Cache API copy.
  */
 export async function notifyDueBills(
   subscriptions: readonly Subscription[],
@@ -151,12 +171,12 @@ export async function notifyDueBills(
 ): Promise<void> {
   await persistDueBillSnapshot(subscriptions, today)
   if (notificationPermission() !== 'granted') return
-  await registerPeriodicBillSync()
+  await registerBillWakeups()
 
-  const already = sentMap()
+  const already = await sentMap()
   const pending = subscriptionsDueSoon(subscriptions, today).filter((alert) => already[alert.id] !== today)
   for (const alert of pending) {
     await showBillNotification(alert)
   }
-  if (pending.length > 0) rememberSent(pending.map((alert) => alert.id), today)
+  if (pending.length > 0) await rememberSent(pending.map((alert) => alert.id), today)
 }

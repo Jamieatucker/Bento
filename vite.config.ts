@@ -11,7 +11,6 @@ export default defineConfig({
       injectRegister: false,
       filename: 'sw.js',
       includeAssets: [
-        'favicon.svg',
         'manifest.json',
         'icon-192.png',
         'icon-512.png',

@@ -3,6 +3,7 @@ import { BrandMark } from './components/atoms/BrandMark'
 import { NavTabs, type FeatureId } from './components/NavTabs'
 import { OfflineBadge } from './components/OfflineBadge'
 import { NotificationPermissionBanner } from './components/organisms/NotificationPermissionBanner'
+import { BackToTopButton } from './components/organisms/BackToTopButton'
 import { PwaInstallBanner } from './components/organisms/PwaInstallBanner'
 import { PwaUpdateToast } from './components/organisms/PwaUpdateToast'
 import { bootstrapDb, purgeExpiredTripsSafely } from './db/repositories'
@@ -105,6 +106,7 @@ export default function App() {
           Packed on this device · IndexedDB · compartments for subscriptions, trips, and the ledger
         </footer>
       </div>
+      <BackToTopButton />
       <PwaUpdateToast />
     </div>
   )

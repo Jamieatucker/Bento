@@ -1,9 +1,11 @@
+import bentoLogoUrl from '../../favicon.svg'
+
 /** Wordmark for the bento tray. */
 export function BrandMark() {
   return (
     <div className="flex items-center gap-3">
       <img
-        src={`${import.meta.env.BASE_URL}favicon.svg`}
+        src={bentoLogoUrl}
         alt=""
         width={44}
         height={44}

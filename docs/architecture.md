@@ -99,12 +99,13 @@ flowchart TD
   Tray --> Ledger[Transactions]
   Tray --> Settings[Settings]
   Digest --> Money[Your Money]
-  Digest --> Charts[Pie / bars / table]
+  Digest --> Charts[Pie hover details / bars / table]
+  App --> BackTop[Back to top]
 ```
 
 ## Current workflow
 
-**Shipped toward Bento:** relative-path PWA files, brown/black/red tokens, modular compartments, Japanese typography, safe-area padding. Finance CRUD, import, retention, and Your Money math stay as they were. Digest is the home tray. JSON backups download as `bento-backup-[date].json`. After the user grants notification permission, the client warns when a subscription bill is overdue or due within three days.
+**Shipped toward Bento:** relative-path PWA files, brown/black/red tokens, modular compartments, Japanese typography, safe-area padding. Finance CRUD, import, retention, and Your Money math stay as they were. Digest is the home tray. JSON backups download as `bento-backup-[date].json`. After the user grants notification permission, the client warns when a subscription bill is overdue or due within three days. Reminder snapshots live in `BentoNotifyDB`; the service worker can also read subscription rows from `FinanceTrackerDB`. The Digest subscription pie shows slice details on hover, tap, or focus. A Back to top control appears after the page scrolls. The SVG favicon is imported from `src/favicon.svg`.
 
 ## Extension points
 

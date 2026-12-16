@@ -34,3 +34,9 @@ blob-report
 .cursor/rules/
 specific_rule_files/
 tasks/
+
+# Local tooling, prompts, launcher bundle, and icon render helper
+.storybook/
+config/
+Finance Tracker.app/
+scripts/

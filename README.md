@@ -1,8 +1,17 @@
+<p align="center">
+  <img
+    src="public/icon-512.png"
+    alt="Japanese bento box logo for the Bento money tracker"
+    width="256"
+    height="256"
+  />
+</p>
+
 # Bento
 
-Bento is an offline money tracker for **subscriptions**, **trips**, and **transactions**, packed like a Japanese bento box and stored only on this device. Spreadsheet import and a JSON backup are included.
+Bento is an offline money tracker for **subscriptions**, **trips**, and **transactions** stored only on this device. Spreadsheet imports and JSON backups are included as well.
 
-Documentation questions (PRD, architecture, feature overview, technical background) live in the [`docs/`](docs/) directory.
+Documentation questions live in the [`docs/`](docs/) directory.
 
 ## Load it on a phone
 

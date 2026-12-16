@@ -30,7 +30,7 @@ describe('local launchers', () => {
     expect(existsSync(path.join(root, 'Finance Tracker.app', 'Contents', 'Resources', 'AppIcon.icns'))).toBe(
       true,
     )
-    const favicon = readFileSync(path.join(root, 'public', 'favicon.svg'), 'utf8')
+    const favicon = readFileSync(path.join(root, 'src', 'favicon.svg'), 'utf8')
     expect(favicon).toContain('#120C0A')
     expect(favicon).toContain('#8B5A3C')
     expect(favicon).toContain('#FF8A7A')
