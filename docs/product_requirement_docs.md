@@ -41,7 +41,7 @@ Inspiration: modular trackers such as [Fina Money](https://www.fina.money/blog/b
 | B4 | PWA files with relative paths | `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`. Pages serves the production `dist/` build at `/Bento/` |
 | B5 | Mobile / tablet + island clearance | Safe-area padding; 375px has no horizontal overflow |
 | B6 | Core logic unchanged | Add subscriptions, transactions, and holiday/trip timelines as before |
-| B7 | Accessibility | WCAG 2.0: labels, contrast, keyboard, skip link |
+| B7 | Accessibility | WCAG 2.0: labels, contrast, keyboard, skip link on desktop. Phone and touch PWAs hide the skip link so it cannot paint over the island or status bar |
 | B8 | Storybook + unit tests | Stories for UI; at least one unit test per new feature; tests in `tests/` |
 | B9 | Digest subscription details | Monthly slices do not repeat billed copy; pie details appear on hover, tap, or focus. Phones use 44px name chips to browse every subscription. The selected slice returns after a tab switch; chips move with arrow keys |
 | B10 | Back to top | After a long scroll, a 44px control returns to the top on web and phones |

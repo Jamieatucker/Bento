@@ -4,7 +4,7 @@ Created: 2026-12-16
 
 ## What it does
 
-Bento is the installable offline shell around the existing money tools. The home screen name is Bento. The app can be added from Chromium or iOS, caches the shell for offline reload, and keeps controls clear of the iPhone island with safe-area padding.
+Bento is the installable offline shell around the existing money tools. The home screen name is Bento. The app can be added from Chromium or iOS, caches the shell for offline reload, and keeps controls clear of the iPhone island with safe-area padding. The skip-to-content link stays available for desktop keyboard use and is hidden on phone and touch PWAs.
 
 ## How it was implemented
 

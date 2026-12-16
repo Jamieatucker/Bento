@@ -67,6 +67,7 @@ export default function App() {
 
   return (
     <div className="bento-app">
+      {/* Desktop keyboard users jump past chrome; phones hide this in CSS. */}
       <a href="#main" className="bento-skip">
         Skip to content
       </a>

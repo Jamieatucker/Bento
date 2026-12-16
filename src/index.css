@@ -45,12 +45,20 @@ body {
 .ft-skip,
 .bento-skip {
   position: absolute;
-  left: 0.75rem;
-  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+  top: max(0.75rem, env(safe-area-inset-top, 0px));
   z-index: 60;
-  transform: translateY(-160%);
-  padding: 0.65rem 1rem;
-  border: 2px solid var(--bento-shu);
+  /* Clip instead of translateY: iOS safe-area raises `top`, so a %-based lift
+     can leave the skip control sitting in the status-bar / island band. */
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
   background: var(--bento-lacquer);
   color: var(--bento-shu);
   font-family: 'Zen Kaku Gothic New', ui-sans-serif, system-ui, sans-serif;
@@ -58,9 +66,29 @@ body {
   font-weight: 700;
 }
 
-.ft-skip:focus,
-.bento-skip:focus {
-  transform: translateY(0);
+.ft-skip:focus-visible,
+.bento-skip:focus-visible {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.65rem 1rem;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  white-space: normal;
+  border: 2px solid var(--bento-shu);
+}
+
+/* Phone and touch PWAs have no keyboard skip path; keep the landmark off-canvas. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .ft-skip,
+  .bento-skip,
+  .ft-skip:focus,
+  .bento-skip:focus,
+  .ft-skip:focus-visible,
+  .bento-skip:focus-visible {
+    display: none;
+  }
 }
 
 :focus-visible {
