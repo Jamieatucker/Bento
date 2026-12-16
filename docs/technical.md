@@ -37,11 +37,12 @@ npm run storybook
 1. **No backend** — data stays private.
 2. **Keep `FinanceTrackerDB`** — rebranding the UI must not hide existing IndexedDB data.
 3. **Relative PWA paths** — `./manifest.json`, `./sw.js`, `./icon-192.png` work in a GitHub Pages subfolder. The SVG favicon lives in `src/favicon.svg` so Vite can import it; production HTML points at the hashed `./assets/favicon-*.svg`.
-4. **WCAG 2.0 AA** — tokens in `THEME`; body and accent text ≥ 4.5:1 on lacquer black and brown panels.
-5. **registerType `prompt`** — a new service worker waits for the user instead of reloading mid-edit.
-6. **Core logic freeze** — repositories, trip spend, cash plan, and import mapping are not part of the visual conversion.
-7. **Safe areas** — `viewport-fit=cover` plus `env(safe-area-inset-*)` so the iPhone island does not cover the tray.
-8. **No push server** — bill reminders ask for Notification permission, then show local / service-worker notifications. Due-bill snapshots and last-sent days live in `BentoNotifyDB` so a Cache Storage clear cannot hide them. The worker also reads live rows from `FinanceTrackerDB` during Periodic Background Sync or Background Sync. iOS requires Add to Home Screen first. Closed-app iOS delivery still needs a push sender; the worker already handles a `push` event if one arrives.
+4. **Pages deploy** — `.github/workflows/pages.yml` builds `dist/` and publishes that artifact. Serving `main` `/` would ship uncompiled `src/main.tsx`. `public/.nojekyll` keeps Vite files visible to Pages. Live URL: `https://jamieatucker.github.io/Bento/` (case-sensitive).
+5. **WCAG 2.0 AA** — tokens in `THEME`; body and accent text ≥ 4.5:1 on lacquer black and brown panels.
+6. **registerType `prompt`** — a new service worker waits for the user instead of reloading mid-edit.
+7. **Core logic freeze** — repositories, trip spend, cash plan, and import mapping are not part of the visual conversion.
+8. **Safe areas** — `viewport-fit=cover` plus `env(safe-area-inset-*)` so the iPhone island does not cover the tray.
+9. **No push server** — bill reminders ask for Notification permission, then show local / service-worker notifications. Due-bill snapshots and last-sent days live in `BentoNotifyDB` so a Cache Storage clear cannot hide them. The worker also reads live rows from `FinanceTrackerDB` during Periodic Background Sync or Background Sync. iOS requires Add to Home Screen first. Closed-app iOS delivery still needs a push sender; the worker already handles a `push` event if one arrives.
 
 ## Design patterns
 
@@ -63,6 +64,6 @@ npm run storybook
 ## Testing strategy
 
 - Pure finance logic stays in existing Vitest files.
-- New coverage: `tests/bentoTheme.test.ts`, `tests/pwaManifest.test.ts`, `tests/dueBillStore.test.ts`, `tests/subscriptionBurn.test.ts`, `tests/compactChartPicker.test.ts`, `tests/chartSlice.test.ts`, `tests/pieSelection.test.ts`, `e2e/digest-chart.spec.ts`.
+- New coverage: `tests/bentoTheme.test.ts`, `tests/pwaManifest.test.ts`, `tests/dueBillStore.test.ts`, `tests/subscriptionBurn.test.ts`, `tests/compactChartPicker.test.ts`, `tests/chartSlice.test.ts`, `tests/pieSelection.test.ts`, `tests/githubPages.test.ts`, `e2e/digest-chart.spec.ts`.
 - Contrast still locked by `tests/contrast.test.ts` and `tests/chartColors.test.ts`.
 - Storybook stories live beside UI components; screenshots go in each component’s `visual_tests/` folder.

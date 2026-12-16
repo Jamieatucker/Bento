@@ -15,6 +15,8 @@ Documentation questions live in the [`docs/`](docs/) directory.
 
 ## Load it on a phone
 
+The live PWA is [https://jamieatucker.github.io/Bento/](https://jamieatucker.github.io/Bento/). GitHub Pages paths are case-sensitive, so the repo name must stay `Bento`.
+
 1. Open the deployed site (or `npm run preview` after a production build) in Safari on iPhone/iPad or Chrome on Android.
 2. **iPhone / iPad:** tap Share, then **Add to Home Screen**.
 3. **Android / desktop Chrome:** use the install banner, or the install icon in the address bar.

@@ -38,7 +38,7 @@ Inspiration: modular trackers such as [Fina Money](https://www.fina.money/blog/b
 | B1 | Rename product to Bento | Document title, PWA name, and header read Bento |
 | B2 | Japanese brown / black / red theme | No Toonami, cyan HUD, Orbitron, or space copy |
 | B3 | Bento-box layout | Features render in modular compartments |
-| B4 | PWA files with relative paths | `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png` |
+| B4 | PWA files with relative paths | `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`. Pages serves the production `dist/` build at `/Bento/` |
 | B5 | Mobile / tablet + island clearance | Safe-area padding; 375px has no horizontal overflow |
 | B6 | Core logic unchanged | Add subscriptions, transactions, and holiday/trip timelines as before |
 | B7 | Accessibility | WCAG 2.0: labels, contrast, keyboard, skip link |
